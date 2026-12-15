@@ -32,6 +32,8 @@ h1{font-size:34px;flex:none}
 #tabs [aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="in"><div class="top"><h1>Gym-Log</h1><button id="pick" type="button" disabled>Split</button></div><div id="tabs" role="tablist" aria-label="Trainingstage"></div></div></header>
+<style>#saf{background:#ffc81f;color:#14171c;padding:12px 0;font-size:15px;line-height:1.4}#saf b{display:block}</style>
+<div id="saf" hidden><div class="in"><b>Du bist im Browser, nicht in der App.</b>Was du hier einträgst, taucht in der App nicht auf. Tipp auf Teilen, dann „Zum Home-Bildschirm“, und trainier nur über das Symbol.</div></div>
 
 <style>
 main{padding-bottom:130px}
@@ -442,6 +444,8 @@ if(SOLO)(async()=>{
   const b=await Promise.race([second(),new Promise(ok=>setTimeout(ok,3000,null))]);clearTimeout(slow);
   let saved=false;if(b&&(!had||(b.ts||0)>(S.ts||0))){saved=!had&&Object.keys(b.ex).length>0;S={...S,...b};Object.values(S.ex).forEach(norm)}
   ready=true;if(had||b)keep();stale();$('pick').disabled=false;render();solo();
+  if(navigator.standalone===false)$('saf').hidden=false;
+  setTimeout(async()=>{const z=await second();if(z&&Object.keys(z.ex).length===Object.keys(S.ex).length)$('ver').textContent+=' · doppelt gesichert'},600);
   if(saved)toast('Deine Daten waren weg und wurden aus der zweiten Kopie geholt.',null);
   try{navigator.storage?.persist?.()}catch(e){}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
