@@ -1,0 +1,17 @@
+{
+ "name": "Gym-Log",
+ "short_name": "Gym-Log",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1546c9",
+ "theme_color": "#1546c9",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
