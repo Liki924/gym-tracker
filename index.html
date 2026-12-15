@@ -75,6 +75,8 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 .setn{margin:8px 0 0;font-weight:600}.ex .go{margin-top:14px}
 .back{color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:0}
 .chg{margin:2px 0 0;color:var(--soft);font-size:14px}
+#wipe{display:block;margin:34px auto 0;padding:0 16px;color:var(--red);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.bad{background:#c4141c;color:#fff}.big p{font-size:17px;margin:0}
 #ver{color:var(--soft);font-size:13px;text-align:center;margin:10px 0 0}
 #chg{color:var(--soft);font-size:14px;text-align:center;margin:18px 0 0}#chg+#state{margin-top:2px}
 #run{position:fixed;inset:auto 0 0;background:light-dark(#14171c,#262d37);color:#fff;z-index:4;padding:10px 0 14px}
@@ -99,7 +101,8 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 3</p>
+<p id="ver">Version 4</p>
+<button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </main>
 
 <style>
@@ -157,6 +160,16 @@ input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 1
 <h3 class="sub">Neuer Split</h3><p>Deine Übungen bleiben dabei erhalten.</p><div id="tpl"></div>
 <div class="row"><button type="button" id="pNo">Schließen</button></div></div></dialog>
 
+<dialog id="dAsk" aria-labelledby="aT"><div class="sh big"><h2 id="aT">Training gespeichert</h2><p id="aM" role="status"></p>
+<div id="aQ"><button class="main" id="aYes" type="button">Ja, Backup kopieren</button><div class="row"><button type="button" id="aNo">Nein</button></div></div>
+<button class="main" id="aOk" type="button" hidden>Fertig</button></div></dialog>
+
+<dialog id="dDel1" aria-labelledby="w1"><div class="sh big"><h2 id="w1">Bist du dir sicher?</h2><p>Alles geht verloren. Du müsstest von null anfangen.</p>
+<button class="main bad" id="w1Y" type="button">Ja, alles löschen</button><div class="row"><button type="button" id="w1N">Nein, abbrechen</button></div></div></dialog>
+
+<dialog id="dDel2" aria-labelledby="w2"><div class="sh big"><h2 id="w2">Bist du dir wirklich sicher?</h2><p>Übungen, Gewichte, Splits und Trainingslog sind danach weg. Das lässt sich nicht rückgängig machen.</p>
+<button class="main sec" id="w2N" type="button">Nein, behalten</button><button class="main bad" id="w2Y" type="button">Ja, wirklich alles löschen</button></div></dialog>
+
 <dialog id="dEnd" aria-labelledby="eT"><div class="sh"><h2 id="eT">Training beenden?</h2><p class="note" id="eM"></p>
 <button class="main go" id="eOk" type="button">Beenden</button><div class="row"><button type="button" id="eNo">Weiter trainieren</button></div></div></dialog>
 
@@ -207,8 +220,9 @@ let idb=null;
 const openDb=()=>idb||(idb=new Promise((ok,no)=>{const q=indexedDB.open('gymlog',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)}).catch(()=>null));
 async function mirror(txt){try{const d=await openDb();if(!d)return;d.transaction('kv','readwrite').objectStore('kv').put(txt,'now')}catch(e){}}
 async function second(){try{const d=await openDb();if(!d)return null;const t=await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get('now');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});const j=t?JSON.parse(t):null;return j&&j.ex&&j.splits?j:null}catch(e){return null}}
+let gone=false;
 const keep=()=>{
-  if(SOLO&&!ready&&!had)return false;
+  if(gone||SOLO&&!ready&&!had)return false;
   if(SOLO)S.ts=Math.max(Date.now(),(S.ts||0)+1);const t=JSON.stringify(S);if(SOLO)mirror(t);
   try{localStorage.setItem(KEY,t);return true}catch(e){return SOLO&&!!window.indexedDB}};
 const say=t=>{$('state').textContent=t};
@@ -280,7 +294,7 @@ function render(){
   $('pick').textContent=split().n;$('pick').setAttribute('aria-label','Split wechseln, aktuell '+split().n);
   $('tabs').innerHTML=days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}</button>`).join('');
   const xs=of(S.tab),load=!ready&&!had;
-  $('empty').hidden=load||xs.length>0;$('emp').textContent=Object.keys(S.ex).length?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;
+  $('empty').hidden=load||xs.length>0;$('emp').textContent=Object.keys(S.ex).length?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
   $('list').innerHTML=xs.map(([id])=>card(id)).join('');
   for(const el of $('list').children)fill(el,S.ex[el.dataset.x]);
   panel();
@@ -320,8 +334,9 @@ function finish(quiet){
   const t=S.tr,n=tally(),m=mins();if(!t)return;
   for(const [id,x] of of(t.day)){const k=got1(id).length;if(k&&k<x.z){settle(id);touch(id)}}
   if(n.c){S.logs.push({d:t.d,n:t.n,m,c:n.c,p:n.p});if(S.logs.length>150)S.logs.shift()}
-  S.tr=null;touch('plan');render();if(!quiet&&n.c)toast(`Training gespeichert: ${n.c} ${n.c===1?'Satz':'Sätze'} in ${m} min.`,null);else if(!quiet)hideT();
+  S.tr=null;touch('plan');render();hideT();if(!quiet&&n.c)ask(`${n.c} ${n.c===1?'Satz':'Sätze'} in ${m} min. Willst du ein Backup machen?`);
 }
+function ask(t){$('aT').textContent='Training gespeichert';$('aM').textContent=t;$('aQ').hidden=false;$('aOk').hidden=true;$('dAsk').showModal();document.activeElement.blur()}
 // Beenden vergessen: nach 4 Stunden ohne Satz von selbst abschließen
 function stale(){if(S.tr&&Date.now()-(S.tr.last||S.tr.start)>144e5)finish(true)}
 $('start').addEventListener('click',()=>{
@@ -422,6 +437,20 @@ $('bk').addEventListener('click',()=>{$('bIn').value='';$('bE').hidden=true;$('b
   let f=false;try{f=SOLO&&!!navigator.canShare&&navigator.canShare({files:[asFile()]})}catch(e){}$('bFile').hidden=!f;$('dBk').showModal();$('dBk').scrollTop=0;document.activeElement.blur()});
 $('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());done('Kopiert. Füg es jetzt z. B. in deine Notizen ein.')}catch(e){$('bIn').value=dump();$('bIn').focus();$('bIn').select();$('bMsg').textContent='Automatisch kopieren ging nicht. Der Text steht unten markiert, kopier ihn von Hand.'}});
 $('bFile').addEventListener('click',async()=>{try{await navigator.share({files:[asFile()]});done('Backup gesichert.')}catch(e){if(e.name!=='AbortError')$('bMsg').textContent='Das ging nicht. Nimm „Backup kopieren“.'}});
+$('aYes').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(dump());done('');$('aT').textContent='Kopiert';$('aM').textContent='In die Zwischenablage kopiert. Du kannst es jetzt in deinen Notizen einfügen.';$('aQ').hidden=true;$('aOk').hidden=false}
+  catch(e){$('dAsk').close();$('bk').click();$('bCopy').click()}});
+for(const i of ['aNo','aOk'])$(i).addEventListener('click',()=>$('dAsk').close());
+// Alles löschen: zwei Nachfragen, beim zweiten Mal liegen die Knöpfe andersherum, damit kein Doppeltipp durchrutscht
+$('wipe').addEventListener('click',()=>{$('dDel1').showModal();document.activeElement.blur()});
+$('w1N').addEventListener('click',()=>$('dDel1').close());$('w2N').addEventListener('click',()=>$('dDel2').close());
+$('w1Y').addEventListener('click',()=>{$('dDel1').close();$('dDel2').showModal();document.activeElement.blur()});
+$('w2Y').addEventListener('click',async()=>{
+  gone=true;$('w2Y').disabled=true;
+  try{const d=await openDb();if(d)await new Promise((ok,no)=>{const q=d.transaction('kv','readwrite');q.objectStore('kv').clear();q.oncomplete=ok;q.onerror=q.onabort=no})}catch(e){}
+  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...oldPlan(TPL[0][1].map((n,i)=>({id:'abc'[i],n}))),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
+  try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
+  location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
 $('bF').addEventListener('change',async()=>{const f=$('bF').files[0];if(f)$('bIn').value=await f.text();$('bF').value=''});
 $('bLoad').addEventListener('click',()=>{const q=parse($('bIn').value);$('bE').textContent='Das ist kein vollständiges Backup aus dieser App. Kopier den ganzen Text.';$('bE').hidden=!!q;if(!q)return;
@@ -444,6 +473,7 @@ if(SOLO)(async()=>{
   const b=await Promise.race([second(),new Promise(ok=>setTimeout(ok,3000,null))]);clearTimeout(slow);
   let saved=false;if(b&&(!had||(b.ts||0)>(S.ts||0))){saved=!had&&Object.keys(b.ex).length>0;S={...S,...b};Object.values(S.ex).forEach(norm)}
   ready=true;if(had||b)keep();stale();$('pick').disabled=false;render();solo();
+  try{if(sessionStorage.getItem('gymlog-weg')){sessionStorage.removeItem('gymlog-weg');toast('Alles gelöscht. Du startest bei null.',null)}}catch(e){}
   if(navigator.standalone===false)$('saf').hidden=false;
   setTimeout(async()=>{const z=await second();if(z&&Object.keys(z.ex).length===Object.keys(S.ex).length)$('ver').textContent+=' · doppelt gesichert'},600);
   if(saved)toast('Deine Daten waren weg und wurden aus der zweiten Kopie geholt.',null);
