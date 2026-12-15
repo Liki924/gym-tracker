@@ -97,7 +97,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 2</p>
+<p id="ver">Version 3</p>
 </main>
 
 <style>
@@ -200,7 +200,15 @@ let had=false,col=null,busy=false,timer=0,ready=false,wait=5000,rev=Date.now(),c
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.ex&&(l.splits||l.days)){S={...S,...l,...(l.splits?{}:oldPlan(l.days))};delete S.days;Object.values(S.ex).forEach(norm);had=true}}catch(e){}
 
 const split=()=>S.splits.find(x=>x.id===S.act)||S.splits[0],days=()=>split().days;
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+// Zweite Kopie: fällt localStorage auf dem iPhone aus, holt sich die App ihre Daten hier zurück
+let idb=null;
+const openDb=()=>idb||(idb=new Promise((ok,no)=>{const q=indexedDB.open('gymlog',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)}).catch(()=>null));
+async function mirror(txt){try{const d=await openDb();if(!d)return;d.transaction('kv','readwrite').objectStore('kv').put(txt,'now')}catch(e){}}
+async function second(){try{const d=await openDb();if(!d)return null;const t=await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get('now');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});const j=t?JSON.parse(t):null;return j&&j.ex&&j.splits?j:null}catch(e){return null}}
+const keep=()=>{
+  if(SOLO&&!ready&&!had)return false;
+  if(SOLO)S.ts=Math.max(Date.now(),(S.ts||0)+1);const t=JSON.stringify(S);if(SOLO)mirror(t);
+  try{localStorage.setItem(KEY,t);return true}catch(e){return SOLO&&!!window.indexedDB}};
 const say=t=>{$('state').textContent=t};
 const solo=()=>say('Auf diesem Handy gespeichert. '+(S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup.'));
 function touch(id){S.dirty[id]=++rev;const ok=keep();if(col){say('Speichert …');clearTimeout(timer);timer=setTimeout(flush,500)}else if(ready&&ok&&SOLO)solo();else if(ready)say(ok?'Nur auf diesem Gerät gespeichert':'Speichern geht hier gerade nicht')}
@@ -430,7 +438,14 @@ function got(snap){
   if(Object.keys(S.dirty).length)flush();else say('Gespeichert');
 }
 const slow=setTimeout(()=>{if(!ready){had=true;render();say('Verbindung dauert. Du kannst trotzdem schon loslegen.')}},10000);
-if(SOLO){clearTimeout(slow);ready=true;stale();$('pick').disabled=false;solo();try{navigator.storage?.persist?.()}catch(e){}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(SOLO)(async()=>{
+  const b=await Promise.race([second(),new Promise(ok=>setTimeout(ok,3000,null))]);clearTimeout(slow);
+  let saved=false;if(b&&(!had||(b.ts||0)>(S.ts||0))){saved=!had&&Object.keys(b.ex).length>0;S={...S,...b};Object.values(S.ex).forEach(norm)}
+  ready=true;if(had||b)keep();stale();$('pick').disabled=false;render();solo();
+  if(saved)toast('Deine Daten waren weg und wurden aus der zweiten Kopie geholt.',null);
+  try{navigator.storage?.persist?.()}catch(e){}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
 else (async()=>{
   let uid=null,db=null;
   try{const [d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);db=d;uid=u?await u.id():null}catch(e){}
