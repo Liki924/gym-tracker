@@ -29,6 +29,7 @@ h1{font-size:34px;flex:none}
 .top button:disabled{opacity:.5}
 #tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
 #tabs button{flex:1 0 auto;padding:10px 14px;font-weight:600;border-radius:10px 10px 0 0;color:#fff;white-space:nowrap;outline-offset:-4px}
+#tabs small{display:block;font-size:13px;font-weight:500;line-height:1.2;opacity:.85}
 #tabs [aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="in"><div class="top"><h1>Gym-Log</h1><button id="pick" type="button" disabled>Split</button></div><div id="tabs" role="tablist" aria-label="Trainingstage"></div></div></header>
@@ -134,13 +135,13 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
 .vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding:4px 16px 14px}.vars button{background:var(--bg);border-radius:10px;padding:9px 11px;text-align:start;font-weight:600}.vars small{font-weight:500}
 .cat .chips{padding:0 16px 16px;margin:0}.cat .chips button{background:var(--bg)}
 #ov{margin-top:20px;border-radius:12px;background:var(--key)}#ovB{padding:0 16px 14px}
-.mr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 46px 58px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.mr b,.mr em{text-align:end;font-style:normal;font-variant-numeric:tabular-nums}.mr em{color:var(--soft)}.mr.hd{border:0;font-size:13px;color:var(--soft)}
+.mr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(72px,auto);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.mr b{text-align:end;font-variant-numeric:tabular-nums}.mr em{font-style:normal;font-weight:500;color:var(--soft)}.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}.seg button{background:var(--bg);border-radius:10px;font-weight:600;font-size:15px}#ovB .row button{background:var(--bg)}#ovB .note{margin:8px 0}.mr.hd{grid-template-columns:0 0 1fr;text-align:end;border:0;font-size:13px;color:var(--soft)}
 .mb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--bg)}.mb i{background:var(--fill)}.mb i+i{opacity:.38}
 .mus{margin:0;font-size:15px;overflow-wrap:anywhere}
 #mT{margin:4px 0 0;font-size:16px}#mD{margin-top:8px;border-radius:12px;background:var(--key)}#mD summary{font-size:15px;min-height:46px}#mD>div{padding:0 16px 14px}#mC button{background:var(--bg)}#mC [data-v=h]{background:var(--blue);color:#fff}#mC [data-v=n]{box-shadow:inset 0 0 0 2px var(--fill)}
 .opt em{flex:none;font-style:normal;font-size:14px;font-weight:600}
 .opt[aria-current=true]{background:var(--blue);color:#fff}.opt[aria-current=true] small{color:#fff}
-.dr{display:flex;gap:8px;align-items:center;margin-top:8px}.dr input{margin:0!important;flex:1}.dr button{flex:none;width:auto;padding:0 12px;background:var(--key);border-radius:10px}.dr .x{color:var(--red)}
+.dr{display:flex;gap:8px;align-items:center;margin-top:8px}.dr input{margin:0!important;flex:1}.dr button{flex:none;width:auto;padding:0 12px;background:var(--key);border-radius:10px}.dr .x{color:var(--red)}.dy{padding:6px 0 14px}.dy+.dy{border-top:1px solid var(--line)}.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}.wk button{background:var(--key);border-radius:9px;padding:0;font-weight:600;font-size:15px}.wk [aria-pressed=true],.seg [aria-pressed=true]{background:var(--blue);color:#fff}#dW{margin:4px 0 0;font-weight:600}
 </style>
 <div id="run" hidden><div class="in"><b class="num" id="clk" role="timer">0:00</b><div class="m"><b id="rl"></b><label for="pz">Ziel<select id="pz"></select></label></div><button id="end" type="button">Beenden</button></div></div>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Rückgängig</button></div>
@@ -205,7 +206,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
 
 <dialog id="dDay" aria-labelledby="dT"><div class="sh"><h2 id="dT">Split bearbeiten</h2>
 <label for="sN">Name</label><input id="sN" maxlength="40" autocomplete="off">
-<h3 class="sub">Trainingstage</h3><div id="dl"></div>
+<h3 class="sub">Trainingstage</h3><p>Tipp die Wochentage an, an denen du das trainierst. Mehrere gehen auch.</p><div id="dl"></div><p id="dW" role="status"></p>
 <div class="row"><button type="button" id="dAdd">Tag hinzufügen</button></div>
 <p class="note">Löschst du einen Tag, findest du seine Übungen weiter unter „Übung hinzufügen“.</p>
 <p class="err" id="dE" role="alert" hidden></p>
@@ -221,7 +222,7 @@ const num=s=>{const n=parseFloat(String(s).trim().replace(',','.'));return Numbe
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const STEPS=[1,1.25,2,2.5,5,10];
 // Übungskatalog
-const MU={brust:'Brust',lat:'Lat',trap:'Trapez',core:'Core',bi:'Bizeps',tri:'Trizeps',vs:'Vordere Schulter',ss:'Seitliche Schulter',hs:'Hintere Schulter',ua:'Unterarme',glu:'Glutes',quad:'Quadrizeps',ham:'Hamstrings',wad:'Waden'};
+const MU={brust:'Brust',lat:'Lat',trap:'Trapez',core:'Core',bi:'Bizeps',tri:'Trizeps',vs:'Vordere Schulter',ss:'Seitliche Schulter',hs:'Hintere Schulter',ua:'Unterarme',glu:'Glutes',quad:'Quadrizeps',ham:'Hamstrings',add:'Adduktoren',wad:'Waden'};
 // Genauere Angabe, zählt in der Übersicht zur selben Gruppe
 const FO={bo:['brust','Obere Brust'],bm:['brust','Mittlere Brust'],bu:['brust','Untere Brust'],ba:['core','Bauch'],ur:['core','Unterer Rücken']};
 const grp=c=>FO[c]?FO[c][0]:c;
@@ -240,7 +241,13 @@ situp:{n:'Sit-Ups',h:'ba',x:'',s:2.5,b:1,p:[10,20,10]},
 crunch:{n:'Crunches',h:'ba',x:'',s:2.5,b:1,p:[10,20,10]},
 legr:{n:'Leg Raises',h:'ba',x:'',s:2.5,b:1,p:[10,20,10]},
 hang:{n:'Dead Hangs',h:'ua',x:'lat core',s:2.5,b:1,u:'s',p:[20,60,30]},
-dead:{n:'Deadlifts',h:'glu ur',x:'ham quad trap ua',s:5},
+dead:{n:'Deadlifts',h:'glu',x:'ur trap ham quad ua',s:5},
+plank:{n:'Plank',h:'ba',x:'ur',s:2.5,b:1,u:'s',p:[20,60,30]},
+pushup:{n:'Liegestütze',h:'bm',x:'tri vs',s:2.5,b:1,p:[10,20,10]},
+shrug:{n:'Shrugs',h:'trap',x:'ua',s:2.5},
+skull:{n:'Skull Crushers',h:'tri',x:'',s:2.5},
+add:{n:'Adduktoren',h:'add',x:'',s:5},
+abd:{n:'Abduktoren',h:'glu',x:'',s:5},
 std:{n:'Standard Curls',h:'bi',x:'ua',s:2.5},
 hammer:{n:'Hammer Curls',h:'bi',x:'ua',s:2.5},
 preacher:{n:'Preacher Curls',h:'bi',x:'ua',s:2.5},
@@ -265,18 +272,18 @@ ext:{n:'Beinstrecker',h:'quad',x:'',s:5},
 curl:{n:'Leg Curls',h:'ham',x:'wad',s:5},
 calf:{n:'Wadenstrecker',h:'wad',x:'',s:5},
 // nicht im Menü, wird aber am Namen erkannt
-rdl:{n:'Romanian Deadlifts',h:'ham glu',x:'ur ua',s:5},plank:{n:'Plank',h:'ba',x:'ur',s:2.5,b:1},pushup:{n:'Liegestütze',h:'bm',x:'tri vs',s:2.5,b:1},shrug:{n:'Shrugs',h:'trap',x:'ua',s:2.5},wrist:{n:'Wrist Curls',h:'ua',x:'',s:2.5}};
+rdl:{n:'Romanian Deadlifts',h:'ham glu',x:'ur ua',s:5},wrist:{n:'Wrist Curls',h:'ua',x:'',s:2.5}};
 // Menü: Liste > Untergruppen [Kennung, Überschrift, Übungen]
-const SEC=[['Brust',[['brust','',['bank','press','flys','dips']]]],
-['Rücken',[['rue','',['lat','row','pull','chin']]]],
-['Core',[['core','',['back','situp','crunch','legr','hang','dead']]]],
-['Arme & Schultern',[['bi','Bizeps',['std','hammer','preacher','btb','bayes']],['tri','Trizeps',['push','push1','over','over1']],['vs','Vordere Schulter',['ohp','front']],['ss','Seitliche Schulter',['lateral']],['hs','Hintere Schulter',['face','rear']],['ua','Unterarme',['meow','rev']]]],
-['Beine',[['bein','Ganze Beine',['squat','legp']],['bein','Glutes',['hip','dead','bulg']],['bein','Quadrizeps',['ext']],['bein','Hamstrings',['curl']],['bein','Waden',['calf']]]]];
+const SEC=[['Brust',[['brust','',['bank','press','flys','dips','pushup']]]],
+['Rücken',[['rue','',['lat','row','pull','chin','shrug']]]],
+['Core',[['core','',['back','situp','crunch','legr','plank','hang','dead']]]],
+['Arme & Schultern',[['bi','Bizeps',['std','hammer','preacher','btb','bayes']],['tri','Trizeps',['push','push1','over','over1','skull']],['vs','Vordere Schulter',['ohp','front']],['ss','Seitliche Schulter',['lateral']],['hs','Hintere Schulter',['face','rear']],['ua','Unterarme',['meow','rev']]]],
+['Beine',[['bein','Ganze Beine',['squat','legp']],['bein','Glutes',['hip','dead','bulg']],['bein','Quadrizeps',['ext']],['bein','Hamstrings',['curl']],['bein','Waden',['calf']],['bein','Innen- und Außenseite',['add','abd']]]]];
 // Was gehört zu welchem Trainingstag, erkannt am Namen des Tages
 const DAY=[[/oberk|upper/,'brust rue core bi tri vs ss hs ua'],[/unterk|lower|bein|\bleg/,'bein core'],[/push/,'brust tri vs ss'],[/pull/,'rue bi hs ua'],[/\barm/,'bi tri vs ss hs ua'],[/schulter|shoulder/,'vs ss hs'],[/brust|chest/,'brust'],[/rücken|back/,'rue'],[/core|bauch|\babs/,'core'],[/bizeps|bicep/,'bi'],[/trizeps|tricep/,'tri'],[/unterarm/,'ua'],[/glute|\bpo\b/,'bein'],[/ganzk|full/,'brust rue core bi tri vs ss hs ua bein']];
 const fits=n=>new Set(DAY.filter(([q])=>q.test(n.toLowerCase())).flatMap(([,s])=>s.split(' ')));
 // Übung am Namen erkennen. Reihenfolge zählt: Genaues vor Allgemeinem
-const NAMES=[[/rear|reverse.?(fly|butter)|butterfly.?reverse|hintere.?schulter/,'rear'],[/face.?pull/,'face'],[/meow|revers.*wrist/,'meow'],[/wrist|handgelenk|unterarm.?curl/,'wrist'],[/revers.*curl/,'rev'],[/leg.?curl|hamstring.?curl|beinbeug/,'curl'],[/leg.?ext|beinstreck/,'ext'],[/leg.?press|beinpress/,'legp'],[/(leg|knee).?raise|beinheb/,'legr'],[/calf|waden/,'calf'],[/bulgar|split.?squat|lunge|ausfallschritt/,'bulg'],[/hip.?thrust|glute.?bridge/,'hip'],[/romanian|rumän|\brdl\b/,'rdl'],[/deadlift|kreuzheb/,'dead'],[/squat|kniebeug/,'squat'],[/dead.?(man)?.?hang|aushäng/,'hang'],[/sit.?up/,'situp'],[/crunch/,'crunch'],[/plank|unterarmstütz/,'plank'],[/back.?ext|hyperext|rückenstreck/,'back'],[/push.?up|liegestütz/,'pushup'],[/pull.?over|überz/,'pull'],[/klimmz|pull.?up|chin.?up/,'chin'],[/aufrecht|upright/,'lateral'],[/lat.?(zug|zieh|pull)|pull.?down/,'lat'],[/ruder|\brows?\b/,'row'],[/shrug/,'shrug'],[/overhead.?ext|french.?press/,'over'],[/push.?down|skull|tri[zc]ep/,'push'],[/(schulter|shoulder|overhead|military|arnold).?(press|drück)/,'ohp'],[/front.?(raise|heb)/,'front'],[/lateral|seitheb|side.?raise/,'lateral'],[/fly|flies|butterfly|cross.?over/,'flys'],[/(brust|chest).?press/,'press'],[/\bdips?\b/,'dips'],[/bank|bench/,'bank'],[/bayes/,'bayes'],[/behind/,'btb'],[/preacher|scott/,'preacher'],[/hammer/,'hammer'],[/curl|bi[zc]ep/,'std']];
+const NAMES=[[/adduk|adduct/,'add'],[/abduk|abduct/,'abd'],[/rear|reverse.?(fly|butter)|butterfly.?reverse|hintere.?schulter/,'rear'],[/face.?pull/,'face'],[/meow|revers.*wrist/,'meow'],[/wrist|handgelenk|unterarm.?curl/,'wrist'],[/revers.*curl/,'rev'],[/leg.?curl|hamstring.?curl|beinbeug/,'curl'],[/leg.?ext|beinstreck/,'ext'],[/leg.?press|beinpress/,'legp'],[/(leg|knee).?raise|beinheb/,'legr'],[/calf|waden/,'calf'],[/bulgar|split.?squat|lunge|ausfallschritt/,'bulg'],[/hip.?thrust|glute.?bridge/,'hip'],[/romanian|rumän|\brdl\b/,'rdl'],[/deadlift|kreuzheb/,'dead'],[/squat|kniebeug/,'squat'],[/dead.?(man)?.?hang|aushäng/,'hang'],[/sit.?up/,'situp'],[/crunch/,'crunch'],[/plank|unterarmstütz/,'plank'],[/back.?ext|hyperext|rückenstreck/,'back'],[/push.?up|liegestütz/,'pushup'],[/pull.?over|überz/,'pull'],[/klimmz|pull.?up|chin.?up/,'chin'],[/aufrecht|upright/,'lateral'],[/lat.?(zug|zieh|pull)|pull.?down/,'lat'],[/ruder|\brows?\b/,'row'],[/shrug/,'shrug'],[/overhead.?ext|french.?press/,'over'],[/skull|stirndrück/,'skull'],[/push.?down|tri[zc]ep/,'push'],[/(schulter|shoulder|overhead|military|arnold).?(press|drück)/,'ohp'],[/front.?(raise|heb)/,'front'],[/lateral|seitheb|side.?raise/,'lateral'],[/fly|flies|butterfly|cross.?over/,'flys'],[/(brust|chest).?press/,'press'],[/\bdips?\b/,'dips'],[/bank|bench/,'bank'],[/bayes/,'bayes'],[/behind/,'btb'],[/preacher|scott/,'preacher'],[/hammer/,'hammer'],[/curl|bi[zc]ep/,'std']];
 function guess(name){const t=String(name).toLowerCase(),f=NAMES.find(([q])=>q.test(t));if(!f)return '';const k=f[1],v=EX[k].v;if(!v)return k;
   const w=v.e?(/breit|weit|wide/.test(t)?'w':/\beng|close|narrow|neutral/.test(t)?'e':''):v.htl&&/high.?to.?low|decline|untere/.test(t)?'htl':/incline|schräg|obere/.test(t)?'inc':'n';return w?k+':'+w:k}
 const info=key=>{const [k,w]=String(key||'').split(':'),e=EX[k];if(!e)return null;const v=w&&e.v&&e.v[w];return v?{...e,n:e.n+v[3],h:v[1],x:v[2]}:e};
@@ -286,12 +293,15 @@ function mus(x){if(x.mu)return x.mu;const e=info(guess(x.n))||info(x.k);return e
 const mName=(c,i)=>{const t=FO[c]?FO[c][1]:MU[c];return i&&t.includes(' ')?t[0].toLowerCase()+t.slice(1):t};
 const mTxt=m=>m?m.h.map(mName).join(', ')+(m.n.length?(m.h.length?' ':'')+'('+m.n.map((c,i)=>mName(c,1)).join(', ')+')':''):'';
 // Ende Katalog
-const TPL=[['Oberkörper A/B + Arme',['Oberkörper A','Oberkörper B','Arme']],['Push / Pull',['Push','Pull']],['Push / Pull / Beine',['Push','Pull','Beine']],['Oberkörper / Unterkörper',['Oberkörper','Unterkörper']],['Ganzkörper A/B',['Ganzkörper A','Ganzkörper B']],['Einzelne Muskelgruppen',['Brust','Rücken','Schultern','Arme','Beine']]];
+const WT=['Mo','Di','Mi','Do','Fr','Sa','So'],wTxt=w=>(w||[]).map(i=>WT[i]).join(', ');
+// Vorlagen mit üblichen Wochentagen
+const TPL=[['Oberkörper A/B + Arme',['Oberkörper A','Oberkörper B','Arme'],[[0],[2],[4]]],['Push / Pull',['Push','Pull'],[[0,3],[1,4]]],['Push / Pull / Beine',['Push','Pull','Beine'],[[0],[2],[4]]],['Oberkörper / Unterkörper',['Oberkörper','Unterkörper'],[[0,3],[1,4]]],['Ganzkörper A/B',['Ganzkörper A','Ganzkörper B'],[[0],[3]]],['Einzelne Muskelgruppen',['Brust','Rücken','Schultern','Arme','Beine'],[[0],[1],[2],[3],[4]]]];
+const first=()=>TPL[0][1].map((n,i)=>({id:'abc'[i],n,w:TPL[0][2][i]}));
 const uidOf=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const oldPlan=days=>({splits:[{id:'s0',n:days.map(d=>d.n).join()===TPL[0][1].join()?TPL[0][0]:'Mein Split',days}],act:'s0'});
 // Frühere Fassung: ein Tag je Übung (day, o) und nur eine Tagesliste
 const norm=x=>{if(!x.on){x.on=x.day?{[x.day]:x.o||0}:{};delete x.day;delete x.o}if(!x.z)x.z=3;if(!x.c){const l=x.h&&x.h[x.h.length-1];x.c=l?l.d:''}return x};
-let S={uid:null,...oldPlan([{id:'a',n:'Oberkörper A'},{id:'b',n:'Oberkörper B'},{id:'c',n:'Arme'}]),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a'};
+let S={uid:null,...oldPlan(first()),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a'};
 let had=false,col=null,busy=false,timer=0,ready=false,wait=5000,rev=Date.now(),cur=null,undoFn=null,tt=0;
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.ex&&(l.splits||l.days)){S={...S,...l,...(l.splits?{}:oldPlan(l.days))};delete S.days;Object.values(S.ex).forEach(norm);had=true}}catch(e){}
 
@@ -362,12 +372,21 @@ function beat(){
   $('pd').textContent=clock(now-t.start)+' Training';
 }
 function over(){
-  const xs=of(S.tab),o=$('ov');o.hidden=!ready||live()||!xs.length;if(o.hidden)return;
-  const d={},n={},no=[];for(const [,x] of xs){const m=mus(x);if(!m||!(m.h.length+m.n.length)){no.push(x.n);continue}
-    const a=new Set(m.h.map(grp));for(const g of a)d[g]=(d[g]||0)+x.z;for(const g of new Set(m.n.map(grp)))if(!a.has(g))n[g]=(n[g]||0)+x.z}
+  const o=$('ov'),ds=days(),any=ds.some(d=>of(d.id).length);o.hidden=!ready||live()||!any;if(o.hidden)return;
+  const wk=S.ov==='w',d={},n={},no=new Set();
+  for(const q of wk?ds:ds.filter(q=>q.id===S.tab)){const f=wk?Math.max(1,(q.w||[]).length):1;
+    for(const [,x] of of(q.id)){const m=mus(x),z=x.z*f;if(!m||!(m.h.length+m.n.length)){no.add(x.n);continue}
+      const a=new Set(m.h.map(grp));for(const g of a)d[g]=(d[g]||0)+z;for(const g of new Set(m.n.map(grp)))if(!a.has(g))n[g]=(n[g]||0)+z}}
   const ks=Object.keys(MU).filter(g=>d[g]||n[g]).sort((a,b)=>(d[b]||0)-(d[a]||0)||(n[b]||0)-(n[a]||0)),mx=Math.max(1,...ks.map(g=>(d[g]||0)+(n[g]||0)));
-  $('ovB').innerHTML=(ks.length?'<div class="mr hd"><span></span><span></span><span style="text-align:end">direkt</span><span style="text-align:end">indirekt</span></div>'+ks.map(g=>`<div class="mr"><span>${MU[g]}</span><span class="mb" aria-hidden="true"><i style="width:${(d[g]||0)/mx*100}%"></i><i style="width:${(n[g]||0)/mx*100}%"></i></span><b>${d[g]||0}</b><em>${n[g]||0}</em></div>`).join(''):'')+(no.length?`<p class="note">Nicht erkannt: ${esc(no.join(', '))}. Unter „Bearbeiten“ kannst du die Muskelgruppen auswählen.</p>`:'');
+  const used=ds.filter(q=>of(q.id).length),open=used.filter(q=>!(q.w||[]).length),sum=used.reduce((a,q)=>a+Math.max(1,(q.w||[]).length),0);
+  $('ovB').innerHTML=`<div class="seg" role="group" aria-label="Zeitraum"><button type="button" data-z="t" aria-pressed="${!wk}">Dieses Training</button><button type="button" data-z="w" aria-pressed="${wk}">Ganze Woche</button></div>`+
+    (wk?`<p class="note">${used.map(q=>`${esc(q.n)}: ${(q.w||[]).length?wTxt(q.w):'ohne Wochentag'}`).join(' · ')}. Zusammen ${sum} ${sum===1?'Training':'Trainings'}.</p>`:'')+
+    (ks.length?'<div class="mr hd"><span></span><span></span><span>direkt (indirekt)</span></div>'+ks.map(g=>`<div class="mr"><span>${MU[g]}</span><span class="mb" aria-hidden="true"><i style="width:${(d[g]||0)/mx*100}%"></i><i style="width:${(n[g]||0)/mx*100}%"></i></span><b>${d[g]||0} <em>(${n[g]||0})</em></b></div>`).join(''):wk?'':'<p class="note">In diesem Training sind noch keine Übungen.</p>')+
+    (wk&&open.length?`<p class="note">${esc(open.map(q=>q.n).join(', '))} ${open.length===1?'hat':'haben'} noch keinen Wochentag und ${open.length===1?'zählt':'zählen'} einmal pro Woche.</p>`:'')+
+    (wk?'<div class="row"><button type="button" data-z="e">Wochentage ändern</button></div>':'')+
+    (no.size?`<p class="note">Nicht erkannt: ${esc([...no].join(', '))}. Unter „Bearbeiten“ kannst du die Muskelgruppen auswählen.</p>`:'');
 }
+$('ovB').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='e')return openSplit(split().id);S.ov=b.dataset.z;keep();over()});
 let beatT=0;
 function panel(){
   over();
@@ -382,7 +401,7 @@ function panel(){
 function render(){
   if(!days().some(d=>d.id===S.tab))S.tab=days()[0].id;
   $('pick').textContent=split().n;$('pick').setAttribute('aria-label','Split wechseln, aktuell '+split().n);
-  $('tabs').innerHTML=days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}</button>`).join('');
+  $('tabs').innerHTML=days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}${d.w&&d.w.length?`<small>${wTxt(d.w)}</small>`:''}</button>`).join('');
   const xs=of(S.tab),load=!ready&&!had;
   $('empty').hidden=load||xs.length>0;$('emp').textContent=Object.keys(S.ex).length?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
   $('list').innerHTML=xs.map(([id])=>card(id)).join('');
@@ -517,23 +536,28 @@ $('mvU').addEventListener('click',()=>move(-1));$('mvD').addEventListener('click
 
 function use(id){S.act=id;S.tab=days()[0].id;touch('plan');hideT();render()}
 $('pick').addEventListener('click',()=>{
-  $('mine').innerHTML=S.splits.map(p=>`<button type="button" class="opt" data-s="${esc(p.id)}" aria-current="${p.id===split().id}"><span><b>${esc(p.n)}</b><small>${esc(p.days.map(d=>d.n).join(', '))}</small></span><em>${p.id===split().id?'Aktiv':''}</em></button>`).join('');
-  $('tpl').innerHTML=TPL.map(([n,d],i)=>S.splits.some(p=>p.n===n)?'':`<button type="button" class="opt" data-t="${i}"><span><b>${n}</b><small>${d.join(', ')}</small></span></button>`).join('')+'<button type="button" class="opt" data-t="own"><span><b>Eigener Split</b><small>Name und Tage selbst festlegen</small></span></button>';
+  $('mine').innerHTML=S.splits.map(p=>`<button type="button" class="opt" data-s="${esc(p.id)}" aria-current="${p.id===split().id}"><span><b>${esc(p.n)}</b><small>${esc(p.days.map(d=>d.n+(d.w&&d.w.length?' ('+wTxt(d.w)+')':'')).join(', '))}</small></span><em>${p.id===split().id?'Aktiv':''}</em></button>`).join('');
+  $('tpl').innerHTML=TPL.map(([n,d,w],i)=>S.splits.some(p=>p.n===n)?'':`<button type="button" class="opt" data-t="${i}"><span><b>${n}</b><small>${d.map((q,k)=>q+' ('+wTxt(w[k])+')').join(', ')}</small></span></button>`).join('')+'<button type="button" class="opt" data-t="own"><span><b>Eigener Split</b><small>Name und Tage selbst festlegen</small></span></button>';
   $('dPick').showModal();$('dPick').scrollTop=0;document.activeElement.blur()});
 $('mine').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('dPick').close();if(b.dataset.s!==split().id)use(b.dataset.s)}});
 $('tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('dPick').close();if(b.dataset.t==='own')return openSplit(null);
-  const [n,d]=TPL[b.dataset.t],p={id:uidOf('s'),n,days:d.map(n=>({id:uidOf('d'),n}))};S.splits.push(p);use(p.id)});
+  const [n,d,w]=TPL[b.dataset.t];openSplit(null,{n,days:d.map((n,i)=>({id:uidOf('d'),n,w:w[i]}))})});
 $('pNo').addEventListener('click',()=>$('dPick').close());$('pEdit').addEventListener('click',()=>{$('dPick').close();openSplit(split().id)});
 
 let eid=null;
-const dayRow=d=>{const r=document.createElement('div');r.className='dr';r.dataset.id=d.id;r.innerHTML='<input maxlength="30" aria-label="Name des Tages" autocomplete="off"><button type="button" aria-label="Nach oben">↑</button><button type="button" class="x">Löschen</button>';r.firstChild.value=d.n;
-  r.children[1].addEventListener('click',()=>{const p=r.previousElementSibling;if(p)p.before(r)});
-  r.lastChild.addEventListener('click',()=>{const last=$('dl').children.length<2;$('dE').textContent='Ein Tag muss bleiben.';$('dE').hidden=!last;if(!last)r.remove()});return r};
-function openSplit(id){eid=id;const p=S.splits.find(x=>x.id===id)||{n:'',days:[{id:uidOf('d'),n:''}]};
-  $('dT').textContent=id?'Split bearbeiten':'Eigener Split';$('sN').value=p.n;$('dE').hidden=true;$('dDel').hidden=!id||S.splits.length<2;
-  $('dl').replaceChildren(...p.days.map(dayRow));$('dDay').showModal();$('dDay').scrollTop=0;document.activeElement.blur()}
-$('dAdd').addEventListener('click',()=>{const r=dayRow({id:uidOf('d'),n:''});$('dl').append(r);r.firstChild.focus()});
-$('dOk').addEventListener('click',()=>{const n=$('sN').value.trim(),ds=[...$('dl').children].map(r=>({id:r.dataset.id,n:r.firstChild.value.trim()})),er=!n?'Gib dem Split einen Namen.':ds.some(d=>!d.n)?'Jeder Tag braucht einen Namen.':'';
+const dayRow=d=>{const r=document.createElement('div');r.className='dy';r.dataset.id=d.id;
+  r.innerHTML='<div class="dr"><input maxlength="30" aria-label="Name des Tages" autocomplete="off"><button type="button" class="u" aria-label="Nach oben">↑</button><button type="button" class="x">Löschen</button></div><div class="wk" role="group" aria-label="Wochentage">'+WT.map((t,i)=>`<button type="button" data-w="${i}" aria-pressed="${(d.w||[]).includes(i)}">${t}</button>`).join('')+'</div>';
+  r.querySelector('input').value=d.n;
+  r.querySelector('.u').addEventListener('click',()=>{const p=r.previousElementSibling;if(p)p.before(r)});
+  r.querySelector('.wk').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');perWeek()}});
+  r.querySelector('.x').addEventListener('click',()=>{const last=$('dl').children.length<2;$('dE').textContent='Ein Tag muss bleiben.';$('dE').hidden=!last;if(!last)r.remove();perWeek()});return r};
+const rowW=r=>[...r.querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.w);
+function perWeek(){const n=[...$('dl').children].reduce((a,r)=>a+rowW(r).length,0);$('dW').textContent=n?`${n} ${n===1?'Training':'Trainings'} pro Woche`:'Noch keine Wochentage gewählt.'}
+function openSplit(id,pre){eid=id;const p=S.splits.find(x=>x.id===id)||pre||{n:'',days:[{id:uidOf('d'),n:''}]};
+  $('dT').textContent=id?'Split bearbeiten':pre?'Neuer Split':'Eigener Split';$('sN').value=p.n;$('dE').hidden=true;$('dDel').hidden=!id||S.splits.length<2;
+  $('dl').replaceChildren(...p.days.map(dayRow));perWeek();$('dDay').showModal();$('dDay').scrollTop=0;document.activeElement.blur()}
+$('dAdd').addEventListener('click',()=>{const r=dayRow({id:uidOf('d'),n:''});$('dl').append(r);r.querySelector('input').focus()});
+$('dOk').addEventListener('click',()=>{const n=$('sN').value.trim(),ds=[...$('dl').children].map(r=>({id:r.dataset.id,n:r.querySelector('input').value.trim(),w:rowW(r)})),er=!n?'Gib dem Split einen Namen.':ds.some(d=>!d.n)?'Jeder Tag braucht einen Namen.':'';
   $('dE').textContent=er;$('dE').hidden=!er;if(er)return;$('dDay').close();
   const p=S.splits.find(x=>x.id===eid);if(p){p.n=n;p.days=ds;touch('plan');render()}else{const q={id:uidOf('s'),n,days:ds};S.splits.push(q);use(q.id)}});
 $('dDel').addEventListener('click',()=>{const i=S.splits.findIndex(x=>x.id===eid),p=S.splits[i];$('dDay').close();if(!p||S.splits.length<2)return;S.splits.splice(i,1);use(S.splits[0].id);toast(`Split „${p.n}“ gelöscht.`,()=>{S.splits.splice(i,0,p);use(p.id)})});
@@ -546,7 +570,7 @@ function parse(t){
   let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return null}
   if(!j||j.app!=='gymlog'||!Array.isArray(j.splits)||!j.ex||typeof j.ex!=='object')return null;
   const n=(v,d,m)=>Number.isFinite(v)&&v>=0&&v<=m?v:d,i=(v,d)=>Math.round(n(v,d,600)),str=(v,l)=>String(v??'').slice(0,l);
-  const splits=j.splits.filter(p=>p&&okId(p.id)&&Array.isArray(p.days)).map(p=>({id:p.id,n:str(p.n,40)||'Split',days:p.days.filter(d=>d&&okId(d.id)).map(d=>({id:d.id,n:str(d.n,30)||'Tag'}))})).filter(p=>p.days.length);
+  const splits=j.splits.filter(p=>p&&okId(p.id)&&Array.isArray(p.days)).map(p=>({id:p.id,n:str(p.n,40)||'Split',days:p.days.filter(d=>d&&okId(d.id)).map(d=>({id:d.id,n:str(d.n,30)||'Tag',...(Array.isArray(d.w)?{w:WT.map((_,i)=>i).filter(i=>d.w.includes(i))}:{})}))})).filter(p=>p.days.length);
   if(!splits.length)return null;const ex={};
   for(const [k,x] of Object.entries(j.ex)){if(!okId(k)||!x||typeof x!=='object')continue;const on={};for(const [d,o] of Object.entries(x.on||{}))if(okId(d))on[d]=n(o,0,1e6);
     ex[k]={n:str(x.n,60)||'Übung',i:str(x.i,80),w:n(x.w,0,1000),r:i(x.r,8),t:Math.max(1,i(x.t,12)),l:i(x.l,8),s:n(x.s,2.5,100)||2.5,a:!!x.a,on,h:(Array.isArray(x.h)?x.h:[]).filter(v=>v&&/^\d{4}-\d\d-\d\d$/.test(v.d)).slice(-300).map(v=>({d:v.d,w:n(v.w,0,1000),r:i(v.r,0),...(Array.isArray(v.z)&&v.z.length?{z:v.z.slice(0,40).map(q=>({w:n(q?.w,0,1000),r:i(q?.r,0)}))}:{})})),z:Math.min(10,Math.max(1,i(x.z,3))),c:isD(x.c)?x.c:'',...(x.u==='s'?{u:'s'}:{}),...(typeof x.k==='string'&&info(x.k)?{k:x.k}:{})};
@@ -572,7 +596,7 @@ $('w1Y').addEventListener('click',()=>{$('dDel1').close();$('dDel2').showModal()
 $('w2Y').addEventListener('click',async()=>{
   gone=true;$('w2Y').disabled=true;
   try{const d=await openDb();if(d)await new Promise((ok,no)=>{const q=d.transaction('kv','readwrite');q.objectStore('kv').clear();q.oncomplete=ok;q.onerror=q.onabort=no})}catch(e){}
-  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...oldPlan(TPL[0][1].map((n,i)=>({id:'abc'[i],n}))),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
+  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...oldPlan(first()),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
   try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
   location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
