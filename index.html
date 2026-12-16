@@ -100,7 +100,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 .st{list-style:none;counter-reset:s;margin:14px 0 0;padding:0}.st li{counter-increment:s;position:relative;padding:0 0 20px 42px}.st li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--key);font-weight:700;font-size:15px}.st .main{margin-top:10px}.st li>.main:first-child{margin-top:-8px}.st textarea{margin-top:8px}
 #imD{margin-bottom:12px}#imD summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none}#imD summary::-webkit-details-marker{display:none}#imD summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#imD[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}#imX{height:260px;font-size:14px}
 .warn{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff3c4,#3a3110)}.fb{margin-top:18px;padding:14px;border-radius:14px;background:var(--key)}.fb p{margin:2px 0 0;font-size:15px;color:var(--soft)}.fb .row button{background:var(--bg)}
-.if{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.if.v{grid-template-columns:repeat(5,minmax(0,1fr))}.if label{margin:0;font-size:13px;white-space:nowrap}.if input{padding:0 4px;text-align:center;min-height:44px;font-size:16px}.if input.lee{border-color:var(--yel);border-style:dashed;border-width:2px}
+.if{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;margin-top:10px}.if label{grid-column:span 2}.if label:nth-child(4){grid-column:span 6}.if.v label:nth-child(n+4){grid-column:span 3}.if label{margin:0;font-size:13px;white-space:nowrap}.if input{padding:0 4px;text-align:center;min-height:44px;font-size:16px}.if input.lee{border-color:var(--yel);border-style:dashed;border-width:2px}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 0}.dh h3{margin:0;font-size:21px}.dh span{color:var(--soft);font-size:15px}.ie{padding:14px 0;border-bottom:1px solid var(--line)}.ie .nh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ie .nh input{margin:0;font-weight:600}.ie .nh button{background:var(--key);border-radius:10px;padding:0 14px;font-weight:600;font-size:15px}.ie p{margin:6px 0 0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
 .xh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -16px 0;padding:14px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}.sh .xh h2{margin:0;font-size:30px}.xb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--key)}.xb svg{width:20px;height:20px}.xb:active{background:var(--fill);color:var(--bg)}#only .out{margin-top:34px}#rmL button{display:block;width:100%;min-height:56px;margin-top:10px;padding:8px 14px;border-radius:12px;background:var(--key);font-weight:600;font-size:17px}#rmL small{display:block;font-size:14px;font-weight:500;color:var(--soft)}#rmL .del{color:var(--red)}#rmH{margin-top:12px}#dRm .row{margin-top:24px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:0;min-height:48px;font-size:17px;font-weight:600;text-align:start}.sw i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:light-dark(#c3c8d0,#48505c);transition:background .2s}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}.sw[aria-checked=true] i{background:var(--ok)}.sw[aria-checked=true] i::after{transform:translateX(20px)}
@@ -153,7 +153,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 8.1</p>
+<p id="ver">Version 8.2</p>
 <button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </div>
 </main>
@@ -270,7 +270,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <p class="note">Was du der KI schickst, sieht ihr Anbieter. Gym-Log selbst schickt nichts weg.</p><div class="row"><button type="button" id="imNo">Schließen</button></div></div>
 <div id="im2" hidden><p class="note" id="imS"></p><p class="warn" id="imW" hidden></p>
 <label for="imN">Name des Splits</label><input id="imN" maxlength="40" autocomplete="off">
-<div id="imF" class="fb"><b>Leere Felder füllen</b><p>Standard sind 2 Sätze, 8 bis 12 Reps und der übliche Gewichtsschritt der Übung.</p><div class="row"><button type="button" id="imFs">Standardwerte einsetzen</button></div><p class="or">Oder eigene Werte für alles, was noch leer ist:</p><div class="if"><label>Sätze<input data-f="z" inputmode="numeric"></label><label>Reps von<input data-f="l" inputmode="numeric"></label><label>bis<input data-f="t" inputmode="numeric"></label><label>Schritt kg<input data-f="s" inputmode="decimal"></label></div><div class="row"><button type="button" id="imFa">Einsetzen</button></div></div>
+<div id="imF" class="fb"><b>Leere Felder füllen</b><p>Standard sind 2 Sätze, 8 bis 12 Reps und der übliche Gewichtsschritt der Übung.</p><div class="row"><button type="button" id="imFs">Standardwerte einsetzen</button></div><p class="or">Oder eigene Werte für alles, was noch leer ist:</p><div class="if"><label>Sätze<input data-f="z" inputmode="numeric"></label><label>Reps von<input data-f="l" inputmode="numeric"></label><label>bis<input data-f="t" inputmode="numeric"></label><label>Gewichtsschritt (kg)<input data-f="s" inputmode="decimal"></label></div><div class="row"><button type="button" id="imFa">Einsetzen</button></div></div>
 <div id="imL"></div><p class="err" id="imG" role="alert" hidden></p><p class="note">Leere Felder sind okay. Die trägst du später bei der Übung ein.</p>
 <button class="main" id="imOk" type="button">Plan übernehmen</button><div class="row"><button type="button" id="imB">Zurück</button></div></div></div></dialog>
 
@@ -306,11 +306,11 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <dialog id="dLog" aria-labelledby="lT"><div class="sh"><h2 id="lT">Trainingslog</h2><div id="ll"></div><div class="row"><button type="button" id="lNo">Schließen</button></div></div></dialog>
 
 <dialog id="dBk" aria-labelledby="bT"><div class="sh"><h2 id="bT">Backup</h2>
-<p class="note">Enthält alle Übungen, Gewichte, Splits, das Trainingslog, dein Körpergewicht und dein Protein-Ziel.</p>
+<p class="note">Enthält alle Übungen, Gewichte, Splits, das Trainingslog, dein Körpergewicht und dein Protein-Ziel. Oben steht alles zum Lesen, unten ein Code-Block, den nur die App braucht.</p>
 <button class="main" id="bCopy" type="button">Backup kopieren</button>
 <div class="row"><button type="button" id="bFile" hidden>Als Datei sichern</button></div>
 <p class="note" id="bMsg" role="status"></p>
-<h3 class="sub"><label for="bIn" style="all:unset">Backup laden</label></h3><p>Text hier einfügen. Das ersetzt alles, was gerade drin ist.</p>
+<h3 class="sub"><label for="bIn" style="all:unset">Backup laden</label></h3><p>Den ganzen Text hier einfügen. Das ersetzt alles, was gerade drin ist.</p>
 <textarea id="bIn" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <p class="err" id="bE" role="alert" hidden></p>
 <div class="row"><button type="button" id="bPick">Datei auswählen</button><button type="button" id="bLoad">Laden</button></div>
@@ -513,11 +513,11 @@ function over(){
   for(const q of wk?ds:ds.filter(q=>q.id===S.tab)){const f=wk?Math.max(1,(q.w||[]).length):1;
     for(const [,x] of of(q.id)){const m=mus(x),z=x.z*f;if(!m||!(m.h.length+m.n.length)){no.add(x.n);continue}
       const a=new Set(m.h.map(grp));for(const g of a)d[g]=(d[g]||0)+z;for(const g of new Set(m.n.map(grp)))if(!a.has(g))n[g]=(n[g]||0)+z}}
-  const ks=Object.keys(MU).filter(g=>d[g]||n[g]).sort((a,b)=>(d[b]||0)-(d[a]||0)||(n[b]||0)-(n[a]||0)),mx=Math.max(1,...ks.map(g=>(d[g]||0)+(n[g]||0)));
+  const ks=Object.keys(MU).filter(g=>d[g]||n[g]).sort((a,b)=>(d[b]||0)-(d[a]||0)||(n[b]||0)-(n[a]||0)),mx=Math.max(1,...ks.map(g=>(d[g]||0)+(n[g]||0)/2));
   const used=ds.filter(q=>of(q.id).length),open=used.filter(q=>!(q.w||[]).length),sum=used.reduce((a,q)=>a+Math.max(1,(q.w||[]).length),0);
   $('ovB').innerHTML=`<div class="seg" role="group" aria-label="Zeitraum"><button type="button" data-z="t" aria-pressed="${!wk}">Dieses Training</button><button type="button" data-z="w" aria-pressed="${wk}">Ganze Woche</button></div>`+
     (wk?`<p class="note">${used.map(q=>`${esc(q.n)}: ${(q.w||[]).length?wTxt(q.w):'ohne Wochentag'}`).join(' · ')}. Zusammen ${sum} ${sum===1?'Training':'Trainings'}.</p>`:'')+
-    (ks.length?'<div class="mr hd"><span></span><span></span><span>direkt (indirekt)</span></div>'+ks.map(g=>`<div class="mr"><span>${MU[g]}</span><span class="mb" aria-hidden="true"><i style="width:${(d[g]||0)/mx*100}%"></i><i style="width:${(n[g]||0)/mx*100}%"></i></span><b>${d[g]||0} <em>(${n[g]||0})</em></b></div>`).join(''):wk?'':'<p class="note">In diesem Training sind noch keine Übungen.</p>')+
+    (ks.length?'<div class="mr hd"><span></span><span></span><span>direkt (indirekt)</span></div>'+ks.map(g=>`<div class="mr"><span>${MU[g]}</span><span class="mb" aria-hidden="true"><i style="width:${(d[g]||0)/mx*100}%"></i><i style="width:${(n[g]||0)/2/mx*100}%"></i></span><b>${d[g]||0} <em>(${n[g]||0})</em></b></div>`).join('')+(ks.some(g=>n[g])?'<p class="note">Im Balken zählen indirekte Sätze nur halb.</p>':''):wk?'':'<p class="note">In diesem Training sind noch keine Übungen.</p>')+
     (wk&&open.length?`<p class="note">${esc(open.map(q=>q.n).join(', '))} ${open.length===1?'hat':'haben'} noch keinen Wochentag und ${open.length===1?'zählt':'zählen'} einmal pro Woche.</p>`:'')+
     (wk?'<div class="row"><button type="button" data-z="e">Wochentage ändern</button></div>':'')+
     (no.size?`<p class="note">Nicht erkannt: ${esc([...no].join(', '))}. Unter „Bearbeiten“ kannst du die Muskelgruppen auswählen.</p>`:'');
@@ -882,6 +882,7 @@ $('ntOk').addEventListener('click',()=>saveNt($('ntI').value.trim().replace(/\s+
 
 // Import über die KI des Nutzers: sie übersetzt nur, Muskelgruppen kommen aus dem eigenen Katalog
 const exNames=()=>[...new Set(Object.entries(EX).flatMap(([k,e])=>e.v?[e.n,...Object.keys(e.v).map(w=>info(k+':'+w).n)]:[e.n]))];
+// Wer das Format im Prompt ändert: readPlan() muss das alte Format trotzdem weiter lesen
 const promptTxt=()=>`Übersetze meinen Trainingsplan in das Format unten, damit ich ihn in meine App Gym-Log einlesen kann. Der Plan hängt an oder steht bei dieser Nachricht. Siehst du keinen Plan, frag mich danach und denk dir keinen aus.
 
 Regeln:
@@ -918,6 +919,10 @@ So sieht eine Zeile aus, bei der nur Name und Sätze im Plan stehen:
 ${exNames().join('; ')}`;
 const NIX=/^(\?+|[-–—]+|x|unbekannt|offen|leer|keine?( angabe)?|k\.? ?a\.?|n\/a|none|null|\[.*\])?$/i,n1=v=>{const m=/\d+(?:[.,]\d+)?/.exec(v);return m?parseFloat(m[0].replace(',','.')):undefined};
 const MAL=[[/obere brust/,'bo'],[/mittlere brust/,'bm'],[/untere brust/,'bu'],[/brust|chest/,'brust'],[/unterer rücken|rückenstrecker/,'ur'],[/vordere schulter/,'vs'],[/seitliche schulter/,'ss'],[/hintere schulter/,'hs'],[/\blat/,'lat'],[/trapez|nacken/,'trap'],[/bizeps|biceps/,'bi'],[/trizeps|triceps/,'tri'],[/unterarm/,'ua'],[/bauch|\babs/,'ba'],[/core|rumpf/,'core'],[/glute|\bpo\b|gesäß/,'glu'],[/quad|oberschenkelvorder/,'quad'],[/hamstring|beinbeuger/,'ham'],[/addukt/,'add'],[/waden?/,'wad']];
+// ACHTUNG, WICHTIG FÜR SPÄTERE ÄNDERUNGEN: Das alte Import-Format NIEMALS ungültig machen.
+// Leute heben sich Prompt und KI-Antwort auf. Bekommt der Prompt ein neues Format, kommt es hier DAZU.
+// Bisheriges Format, ab Version 8: Zeilen mit Split:, Tag:, Übung: und Feldern wie „Sätze: 3 | Reps: 8-12“, am Schluss ENDE.
+// Bestehende Feldnamen nicht umbenennen, nur neue Schreibweisen ergänzen. Fehlende Felder bleiben erlaubt.
 function readPlan(t){
   const days=[];let name='',end=false,cut=0;
   for(let l of String(t).replace(/\r/g,'').split('\n')){
@@ -935,7 +940,7 @@ function readPlan(t){
     d.x.push(x)}
   const ds=days.filter(d=>d.x.length);return ds.length?{n:name,days:ds,end,cut}:null}
 let im=null;
-const IFS=[['z','Sätze'],['l','Reps von'],['t','bis'],['w','kg'],['s','Schritt']],imV=v=>v===undefined?'':String(v).replace('.',',');
+const IFS=[['z','Sätze'],['l','Reps von'],['t','bis'],['w','Gewicht (kg)'],['s','Gewichtsschritt (kg)']],imV=v=>v===undefined?'':String(v).replace('.',',');
 function imDraw(){
   const c=im.days.reduce((a,d)=>a+d.x.length,0),e=im.days.some(d=>d.x.some(x=>!byName(x.n)&&['z','l','t','s'].some(k=>x[k]===undefined)));
   $('imS').textContent=`${c} ${c===1?'Übung':'Übungen'} an ${im.days.length} ${im.days.length===1?'Tag':'Tagen'} erkannt. Vergleich es kurz mit deinem Plan, KIs übersehen manchmal was.`;$('imF').hidden=!e;
@@ -944,7 +949,7 @@ function openIm(){im=null;$('im1').hidden=false;$('im2').hidden=true;$('imT').te
 $('pImp').addEventListener('click',()=>{$('dPick').close();openIm()});$('imp2').addEventListener('click',openIm);$('imNo').addEventListener('click',()=>$('dIm').close());
 $('imC').addEventListener('click',async()=>{const t=promptTxt();try{await navigator.clipboard.writeText(t);$('imM').textContent='Kopiert. Füg ihn jetzt bei deiner KI ein und häng deinen Plan dran.'}catch(e){$('imD').open=true;$('imX').focus();$('imX').select();$('imM').textContent='Automatisch kopieren ging nicht. Der Prompt steht unten markiert, kopier ihn von Hand.'}});
 $('imP').addEventListener('click',()=>{
-  const t=$('imI').value,er=m=>{$('imE').textContent=m;$('imE').hidden=!m};if(/GYMLOG1:/.test(t))return er('Das ist ein geteilter Plan von einem Freund. Den lädst du unter „Plan teilen oder laden“.');if(/"app":"gymlog"/.test(t))return er('Das ist ein Backup. Das lädst du ganz unten unter „Backup“.');
+  const t=$('imI').value,er=m=>{$('imE').textContent=m;$('imE').hidden=!m};if(/GYMLOG1:/.test(t))return er('Das ist ein geteilter Plan von einem Freund. Den lädst du unter „Plan teilen oder laden“.');if(/"app":"gymlog"|GYMLOG-BACKUP/.test(t))return er('Das ist ein Backup. Das lädst du ganz unten unter „Backup“.');
   im=readPlan(t);if(!im)return er(t.trim()?'Darin steckt kein Plan im richtigen Format. Füg die Antwort deiner KI ein, nicht den Plan selbst.':'Füg erst die Antwort deiner KI ein.');er('');
   const w=[im.end?'':'Das Ende fehlt. Vielleicht ist die Antwort abgeschnitten.',im.cut?`${im.cut} Zeilen waren zu viel und fehlen.`:''].filter(Boolean).join(' ');$('imW').textContent=w;$('imW').hidden=!w;
   $('imN').value=im.n||'Mein Plan';$('imT').textContent='Passt das so?';$('imG').hidden=true;for(const i of $('imF').querySelectorAll('input'))i.value='';imDraw();$('im1').hidden=true;$('im2').hidden=false;$('dIm').scrollTop=0;document.activeElement.blur()});
@@ -982,6 +987,8 @@ function planTxt(){
   const p=split(),ids=new Set(p.days.map(d=>d.id)),ex={},put=(id,x)=>{if(ex[id])return;const f=o=>Object.fromEntries(Object.entries(o||{}).filter(([d])=>ids.has(d)));ex[id]={n:x.n,w:0,r:x.l,t:x.t,l:x.l,z:x.z,s:x.s,a:true,on:f(x.on),wu:f(x.wu),ss:f(x.ss),...(x.u?{u:x.u}:{}),...(x.lb?{lb:1}:{}),...(x.k?{k:x.k}:{}),...(x.mu?{mu:x.mu}:{}),...(x.q?{q:x.q}:{})};const al=(x.alt||[]).filter(i=>S.ex[i]);if(al.length)ex[id].alt=al;for(const i of al)put(i,S.ex[i])};
   for(const d of p.days)for(const [id,x] of of(d.id))put(id,x);
   return `Mein Gym-Log Plan „${p.n}“${SOLO&&location.protocol==='https:'?'\nApp: '+location.origin+location.pathname:''}\nSo lädst du ihn: diese ganze Nachricht kopieren, in Gym-Log oben auf den Split tippen, dann „Plan teilen oder laden“.\n\nGYMLOG1:${b64(JSON.stringify({app:'gymlog',act:p.id,splits:[p],ex}))}:ENDE`}
+// ACHTUNG: Auch geteilte Pläne (GYMLOG1:<Base64>:ENDE, ab Version 7) müssen immer ladbar bleiben.
+// Neues Format nur unter neuer Kennung, z. B. GYMLOG2, und zusätzlich zum alten.
 function planIn(t){
   const m=/GYMLOG1:([A-Za-z0-9+\/=\s]+):ENDE/.exec(t);if(!m)return null;let q;try{q=parse(un64(m[1].replace(/\s+/g,'')))}catch(e){return null}if(!q)return null;
   const p=q.splits[0],dm={},im={},neu=[];for(const d of p.days)dm[d.id]=uidOf('d');const f=o=>Object.fromEntries(Object.entries(o||{}).filter(([d])=>dm[d]).map(([d,v])=>[dm[d],v]));
@@ -992,7 +999,7 @@ function planIn(t){
 $('pPlan').addEventListener('click',()=>{$('dPick').close();$('plI').value='';$('plE').hidden=true;$('plM').textContent='';$('plN').textContent=`Schickt „${split().n}“ mit Tagen, Übungen, Sätzen und Rep-Zielen. Deine Gewichte, dein Log und deine Notizen bleiben bei dir.`;const no=noS();$('plT').textContent=no?'Plan laden':'Plan teilen';$('plN').hidden=$('plC').parentNode.hidden=no;$('plS').hidden=no||!navigator.share;$('dPlan').showModal();$('dPlan').scrollTop=0;document.activeElement.blur()});
 $('plS').addEventListener('click',async()=>{try{await navigator.share({text:planTxt()});$('plM').textContent='Plan gesendet.'}catch(e){if(e.name!=='AbortError')$('plM').textContent='Senden ging nicht. Nimm „Plan kopieren“.'}});
 $('plC').addEventListener('click',async()=>{const t=planTxt();try{await navigator.clipboard.writeText(t);$('plM').textContent='Kopiert. Füg es jetzt im Chat mit deinem Freund ein.'}catch(e){$('plI').value=t;$('plI').focus();$('plI').select();$('plM').textContent='Automatisch kopieren ging nicht. Der Text steht unten markiert, kopier ihn von Hand.'}});
-$('plL').addEventListener('click',()=>{const old=snap1(),q=planIn($('plI').value);$('plE').textContent=/"app":"gymlog"/.test($('plI').value)?'Das ist ein Backup, kein Plan. Backups lädst du ganz unten unter „Backup“.':'Das ist kein vollständiger Plan. Kopier die ganze Nachricht.';$('plE').hidden=!!q;if(!q)return;
+$('plL').addEventListener('click',()=>{const old=snap1(),q=planIn($('plI').value);$('plE').textContent=/"app":"gymlog"|GYMLOG-BACKUP/.test($('plI').value)?'Das ist ein Backup, kein Plan. Backups lädst du ganz unten unter „Backup“.':'Das ist kein vollständiger Plan. Kopier die ganze Nachricht.';$('plE').hidden=!!q;if(!q)return;
   $('dPlan').close();view='t';use(q.s.id);toast(`„${q.s.n}“ geladen: ${q.c} ${q.c===1?'Übung':'Übungen'}.`,()=>swap(old))});
 $('plNo').addEventListener('click',()=>$('dPlan').close());
 
@@ -1054,10 +1061,30 @@ $('dOk').addEventListener('click',()=>{const n=$('sN').value.trim(),ds=[...$('dl
 $('dDel').addEventListener('click',()=>{const i=S.splits.findIndex(x=>x.id===eid),p=S.splits[i];$('dDay').close();if(!p||S.splits.length<2)return;S.splits.splice(i,1);use(S.splits[0].id);toast(`Split „${p.n}“ gelöscht.`,()=>{S.splits.splice(i,0,p);use(p.id)})});
 $('dNo').addEventListener('click',()=>$('dDay').close());
 
-const dump=()=>JSON.stringify({app:'gymlog',v:6,datum:today(),act:split().id,splits:S.splits,logs:S.logs,bw:S.bw,pr:S.pr,pz:S.pz,ex:S.ex});
+const raw=()=>JSON.stringify({app:'gymlog',v:6,datum:today(),act:split().id,splits:S.splits,logs:S.logs,bw:S.bw,pr:S.pr,pz:S.pz,ex:S.ex});
+function lesbar(){
+  const o=[`Gym-Log Backup vom ${today().split('-').reverse().join('.')}`],num1=n=>`${n} ${n===1?'Satz':'Sätze'}`,ganz=d=>d.split('-').reverse().join('.');
+  for(const p of S.splits){if(p.leer)continue;o.push('',`SPLIT: ${p.n}${p.id===split().id&&S.splits.length>1?' (aktiv)':''}`);
+    for(const d of p.days){o.push('',d.n+((d.w||[]).length?` (${wTxt(d.w)})`:''));const xs=of(d.id);if(!xs.length)o.push('Noch keine Übungen');
+      for(const [id,x] of xs){const b=isB(x),e=isS(x)?'Sekunden':'Reps',m=mates(id,d.id).filter(i=>i!==id),n=(x.wu||{})[d.id]||0;
+        o.push('• '+[`${x.n}: ${x.w>0?fmt(x.w)+' '+ke(x)+(b?' extra':''):b?'eigenes Körpergewicht':'noch kein Gewicht'}`,isO(x,'z')?'':num1(x.z),isO(x,'t')||isO(x,'l')?'':`${x.l} bis ${x.t} ${e}`,isO(x,'s')?'':`Steigerung um ${fmt(x.s)} ${ke(x)}`,n?`vorher ${n===1?'1 Aufwärmsatz':n+' Aufwärmsätze'}`:'',m.length?'Supersatz mit '+m.map(i=>S.ex[i].n).join(' und '):''].filter(Boolean).join(', ')+'.'+(x.i?` Notiz: ${x.i}`:''))}}}
+  const b=S.bw[S.bw.length-1],q=pro();if(b)o.push('',`KÖRPERGEWICHT: ${fmt(b.w)} kg am ${ganz(b.d)}${S.bw.length>1?`, angefangen mit ${fmt(S.bw[0].w)} kg am ${ganz(S.bw[0].d)}`:''}`,`PROTEIN-ZIEL: ${q.goal} g am Tag`);
+  const by={};for(const x of Object.values(S.ex))for(const v of x.h||[])(by[v.d]=by[v.d]||[]).push(`• ${x.n}: ${setTxt(v,x)}${(x.ns||[]).filter(k=>k.d===v.d).map(k=>`. Notiz: ${k.t}`).join('')}`);for(const l of S.logs)by[l.d]=by[l.d]||[];
+  const ds=Object.keys(by).sort().reverse();if(ds.length)o.push('',ds.length>10?'LETZTE 10 TRAININGSTAGE':'TRAININGSTAGE');
+  for(const d of ds.slice(0,10))o.push('',ganz(d)+S.logs.filter(l=>l.d===d).map(l=>`, ${l.n}: ${l.c} von ${l.p} Sätzen in ${Math.round(l.m)} min`).join(''),...by[d]);
+  return o.join('\n')}
+// Wer das Backup-Format ändert: parse() muss alle alten Formate weiter lesen, siehe Hinweis dort
+const dump=()=>`${lesbar()}\n\n----------\nAb hier liest die App. Bitte nichts ändern. Zum Laden den ganzen Text kopieren.\nGYMLOG-BACKUP:${b64(raw())}:ENDE`;
 const okId=k=>/^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/.test(k)&&k!=='plan'&&k!=='constructor';
 const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+// ACHTUNG, WICHTIG FÜR SPÄTERE ÄNDERUNGEN: Alte Backup-Formate NIEMALS entfernen.
+// Die Leute haben alte Backups in ihren Notizen. Ändert sich der Export, kommt hier ein neues Format DAZU,
+// jedes bisherige muss weiter ladbar bleiben. Neue Felder immer mit Standardwert, damit sie in alten Backups fehlen dürfen.
+// Bisherige Formate:
+//   v1 bis v6 als reiner JSON-Text {"app":"gymlog","v":…}, bis Version 8.1
+//   GYMLOG-BACKUP:<Base64 vom selben JSON>:ENDE unter lesbarem Text, ab Version 8.2
 function parse(t){
+  const bl=/GYMLOG-BACKUP:([A-Za-z0-9+\/=\s]+):ENDE/.exec(t);if(bl)try{t=un64(bl[1].replace(/\s+/g,''))}catch(e){return null}
   let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return null}
   if(!j||j.app!=='gymlog'||!Array.isArray(j.splits)||!j.ex||typeof j.ex!=='object')return null;
   const n=(v,d,m)=>Number.isFinite(v)&&v>=0&&v<=m?v:d,i=(v,d)=>Math.round(n(v,d,600)),str=(v,l)=>String(v??'').slice(0,l);
@@ -1079,7 +1106,7 @@ function parse(t){
 const snap1=()=>clone({splits:S.splits,act:S.act,logs:S.logs,bw:S.bw,pr:S.pr||null,pz:S.pz,tr:S.tr,ex:S.ex});
 function swap(q){const ids=new Set([...Object.keys(S.ex),...Object.keys(q.ex)]);S.splits=q.splits;S.act=q.act;S.ex=q.ex;S.logs=q.logs;S.bw=q.bw||[];S.pr=q.pr||null;S.pz=q.pz;S.tr=q.tr;for(const id of ids)touch(id);touch('plan');goToday();render()}
 const done=t=>{S.bk=today();keep();$('bMsg').textContent=t;if(SOLO)solo()};
-const asFile=()=>new File([dump()],'gym-log-backup-'+today()+'.json',{type:'application/json'});
+const asFile=()=>new File([dump()],'gym-log-backup-'+today()+'.txt',{type:'text/plain'});
 $('bk').addEventListener('click',()=>{$('bIn').value='';$('bE').hidden=true;$('bMsg').textContent=S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup gemacht.';
   let f=false;try{f=SOLO&&!!navigator.canShare&&navigator.canShare({files:[asFile()]})}catch(e){}$('bFile').hidden=!f;$('dBk').showModal();$('dBk').scrollTop=0;document.activeElement.blur()});
 $('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());done('Kopiert. Füg es jetzt z. B. in deine Notizen ein.')}catch(e){$('bIn').value=dump();$('bIn').focus();$('bIn').select();$('bMsg').textContent='Automatisch kopieren ging nicht. Der Text steht unten markiert, kopier ihn von Hand.'}});
