@@ -102,6 +102,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 .warn{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff3c4,#3a3110)}.fb{margin-top:18px;padding:14px;border-radius:14px;background:var(--key)}.fb p{margin:2px 0 0;font-size:15px;color:var(--soft)}.fb .row button{background:var(--bg)}
 .if{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.if.v{grid-template-columns:repeat(5,minmax(0,1fr))}.if label{margin:0;font-size:13px;white-space:nowrap}.if input{padding:0 4px;text-align:center;min-height:44px;font-size:16px}.if input.lee{border-color:var(--yel);border-style:dashed;border-width:2px}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 0}.dh h3{margin:0;font-size:21px}.dh span{color:var(--soft);font-size:15px}.ie{padding:14px 0;border-bottom:1px solid var(--line)}.ie .nh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ie .nh input{margin:0;font-weight:600}.ie .nh button{background:var(--key);border-radius:10px;padding:0 14px;font-weight:600;font-size:15px}.ie p{margin:6px 0 0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -16px 0;padding:14px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}.sh .hd h2{margin:0;font-size:30px}.xb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--key)}.xb svg{width:20px;height:20px}.xb:active{background:var(--fill);color:var(--bg)}#only .out{margin-top:34px}
 .ex.ss{margin-inline:-10px;padding-inline:10px;background:light-dark(#e9effe,#17233f);border-bottom-color:light-dark(#c5d3f7,#2c3f6d)}.ex.ss1{border-radius:14px 14px 0 0;margin-top:12px}.ex.ss9{border-radius:0 0 14px 14px;border-bottom:0;margin-bottom:12px}
 .sl{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--fill)}.ex.next{box-shadow:inset 0 0 0 3px var(--ok)}.ex.next:not(.ss){margin-inline:-10px;padding-inline:10px;border-radius:14px}
 .sets .w{box-shadow:inset 0 0 0 1.5px var(--soft);font-size:14px}.sets .w.y{background:none;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
@@ -202,7 +203,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Rückgängig</button></div>
 
 <dialog id="dEx" aria-labelledby="exT"><div class="sh">
-<h2 id="exT">Neue Übung</h2>
+<div class="hd"><h2 id="exT">Neue Übung</h2><button type="button" class="xb" id="exX" aria-label="Schließen, ohne zu speichern"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
 <label for="fN">Name</label><input id="fN" maxlength="60" autocomplete="off" enterkeyhint="done">
 <label>Muskelgruppen</label><p id="mT"></p>
 <details id="mD"><summary>Muskelgruppen ändern</summary><div><p class="note">Einmal tippen: Hauptmuskel. Nochmal: (mit betroffen). Nochmal: aus.</p><div class="chips" id="mC"></div><div class="row"><button type="button" id="mA">Wieder automatisch</button></div></div></details>
@@ -221,7 +222,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <p class="err" id="exE" role="alert" hidden></p>
 <button class="main" id="exOk" type="button">Speichern</button>
 <div class="row"><button type="button" id="exNo">Abbrechen</button></div>
-<div id="only"><div class="row" id="mvR"><button type="button" id="mvU">Nach oben</button><button type="button" id="mvD">Nach unten</button></div><div class="row"><button type="button" id="exOut">Aus diesem Tag nehmen</button><button type="button" class="del" id="exDel">Ganz löschen</button></div>
+<div id="only"><div class="row out"><button type="button" class="del" id="exOut"></button></div>
 <div class="hist"><h3>Verlauf</h3><section id="hist"></section></div></div>
 </div></dialog>
 
@@ -689,7 +690,7 @@ function openEx(id,pre){
   $('fS').innerHTML=(isO(x,'s')?'<option value="">Noch offen</option>':'')+[...new Set([...STEPS,x.s])].sort((a,b)=>a-b).map(s=>`<option value="${s}">${fmt(s)} kg</option>`).join('');
   $('fD').innerHTML=days().map(d=>`<button type="button" data-d="${esc(d.id)}" aria-pressed="${d.id in x.on}">${esc(d.n)}</button>`).join('');
   $('fN').value=x.n;$('fI').value=x.i||'';$('fW').value=!x.w?'':String(x.w).replace('.',',');$('fR').value=x.r;$('fT').value=x.t;$('fL').value=x.l;$('fZ').value=x.z;$('fS').value=x.s;for(const [k,i] of [['t','fT'],['l','fL'],['z','fZ'],['s','fS']])if(isO(x,k))$(i).value='';$('fU').value=isS(x)?'s':'';units();fk=x.k||'';fm=x.mu?clone(x.mu):null;$('mD').open=!!id&&!mus(x);showM();
-  fa=(x.alt||[]).filter(i=>S.ex[i]).map(i=>'i:'+i);showAl();$('mvR').hidden=$('exOut').hidden=!(S.tab in x.on);
+  fa=(x.alt||[]).filter(i=>S.ex[i]).map(i=>'i:'+i);showAl();$('exOut').hidden=!(S.tab in x.on);$('exOut').textContent=`Aus „${days().find(d=>d.id===S.tab).n}“ löschen`;
   const h=[...(x.h||[])].reverse().slice(0,30);
   $('hist').innerHTML=h.length?h.map(v=>`<div><span>${esc(String(v.d).split('-').reverse().join('.'))}</span><b>${esc(setTxt(v,x))}</b></div>`).join(''):'<p class="hint">Füllt sich, sobald du tippst.</p>';
   $('dEx').showModal();$('dEx').scrollTop=0;if(document.activeElement)document.activeElement.blur();
@@ -710,10 +711,9 @@ function saveEx(){
   touch(id);hideT();$('dEx').close();render();
 }
 $('fD').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
-$('exOut').addEventListener('click',()=>{const id=cur,x=S.ex[id],d=S.tab;$('dEx').close();if(!x)return;const o=x.on[d];delete x.on[d];touch(id);render();toast(`${x.n} ist raus aus diesem Tag.`,()=>{if(S.ex[id]){S.ex[id].on[d]=o;touch(id);render()}})});
-$('add').addEventListener('click',openMenu);$('exOk').addEventListener('click',saveEx);$('exNo').addEventListener('click',()=>{$('dEx').close();if(!cur)openMenu()});
+$('exOut').addEventListener('click',()=>{const id=cur,x=S.ex[id],d=S.tab;$('dEx').close();if(!x)return;const o=x.on[d];delete x.on[d];touch(id);render();toast(`${x.n} ist raus aus „${days().find(q=>q.id===d)?.n||'diesem Tag'}“.`,()=>{if(S.ex[id]){S.ex[id].on[d]=o;touch(id);render()}})});
+$('add').addEventListener('click',openMenu);$('exOk').addEventListener('click',saveEx);$('exNo').addEventListener('click',()=>{$('dEx').close();if(!cur)openMenu()});$('exX').addEventListener('click',()=>$('dEx').close());
 $('fN').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
-$('exDel').addEventListener('click',()=>{const id=cur,old=S.ex[id];$('dEx').close();if(!old)return;delete S.ex[id];touch(id);render();toast(`${old.n} gelöscht.`,()=>{S.ex[id]=old;touch(id);render()})});
 // Verschieben: innerhalb eines Supersatzes oder der ganze Block
 const blk=d=>{const bl=[];for(const [id] of of(d)){const m=mates(id,d);if(m.length&&m[0]!==id)continue;bl.push(m.length?m:[id])}return bl};
 const put=(d,ids)=>ids.forEach((id,k)=>{const x=S.ex[id];if(x&&d in x.on&&x.on[d]!==k){x.on[d]=k;touch(id)}});
@@ -755,7 +755,6 @@ $('list').addEventListener('pointerdown',e=>{
 $('list').addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
 $('list').addEventListener('keydown',e=>{const b=e.target.closest('.grip'),by=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!b||!by)return;e.preventDefault();cur=b.closest('.ex').dataset.s;const id=cur;move(by);[...$('list').children].find(q=>q.dataset.s===id)?.querySelector('.grip')?.focus()});
 
-$('mvU').addEventListener('click',()=>move(-1));$('mvD').addEventListener('click',()=>move(1));
 
 // Ersatzübungen: i: = schon angelegt, k: = aus dem Katalog
 const tokN=t=>t[0]==='i'?(S.ex[t.slice(2)]||{}).n:info(t.slice(2)).n;
@@ -942,7 +941,7 @@ function draw(box,p,u){
   const mv=e=>{const b=sv.getBoundingClientRect(),q=(e.clientX-b.left)/b.width*W;let k=0;pts.forEach((c,i)=>{if(Math.abs(c[0]-q)<Math.abs(pts[k][0]-q))k=i});at(k)};sv.onpointerdown=mv;sv.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')mv(e)}}
 const chart=l=>`<p class="ro"></p><svg class="ch" role="img" aria-label="${esc(l)}"></svg>`;
 function stats(){
-  if(!ready)return;const bw=S.bw,td=bw.find(v=>v.d===today()),xs=Object.entries(S.ex).map(([id,x])=>({id,x,...ser(x)})),on=xs.filter(q=>q.p.length).sort((a,b)=>b.p[b.p.length-1].d.localeCompare(a.p[a.p.length-1].d)||b.p.length-a.p.length||a.x.n.localeCompare(b.x.n,'de')),off=xs.filter(q=>!q.p.length);
+  if(!ready)return;const bw=S.bw,td=bw.find(v=>v.d===today()),xs=Object.entries(S.ex).map(([id,x])=>({id,x,...ser(x)})),on=xs.filter(q=>q.p.length).sort((a,b)=>b.p[b.p.length-1].d.localeCompare(a.p[a.p.length-1].d)||b.p.length-a.p.length||a.x.n.localeCompare(b.x.n,'de')),off=xs.filter(q=>!q.p.length&&Object.keys(q.x.on).length);
   if(stO&&!on.some(q=>q.id===stO))stO='';
   $('vS').innerHTML=`<h2>Körpergewicht</h2><div class="card"><div class="bwf"><div><label for="bwI">Heute, ${dTxt(today())}</label><input id="bwI" inputmode="decimal" autocomplete="off" placeholder="z. B. 80,5" value="${td?String(td.w).replace('.',','):''}"></div><button class="main" id="bwS" type="button">${td?'Ändern':'Eintragen'}</button></div><p class="err" id="bwE" role="alert" hidden></p>${bw.length?`<div id="bwC">${chart('Verlauf Körpergewicht')}</div>${bw.length>1?`<p class="note">${signed(bw[bw.length-1].w-bw[0].w)} kg seit ${dTxt(bw[0].d).replace(/\.$/,'')}. Ein bis zwei Kilo Schwankung von Tag zu Tag sind normal.</p>`:'<p class="note">Ab dem zweiten Eintrag siehst du eine Kurve.</p>'}<details id="mD2"><summary>Alle Einträge</summary><div>${[...bw].reverse().map(v=>`<div class="ln"><span>${fmt(v.w)} kg<small>${dTxt(v.d)}</small></span><button type="button" data-b="${esc(v.d)}">Löschen</button></div>`).join('')}</div></details>`:''}</div>
 ${bw.length||pro().off?`<div class="card pc"><div class="ln"><span>${pro().off?'Protein-Anzeige<small>Gerade ausgeblendet</small>':`Protein-Ziel<small>${pro().goal} g am Tag, ${fmt(pro().g)} g pro kg</small>`}</span><button type="button" id="pcB">${pro().off?'Einblenden':'Ändern'}</button></div></div>`:''}
