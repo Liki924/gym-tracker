@@ -513,7 +513,7 @@ function over(){
   for(const q of wk?ds:ds.filter(q=>q.id===S.tab)){const f=wk?Math.max(1,(q.w||[]).length):1;
     for(const [,x] of of(q.id)){const m=mus(x),z=x.z*f;if(!m||!(m.h.length+m.n.length)){no.add(x.n);continue}
       const a=new Set(m.h.map(grp));for(const g of a)d[g]=(d[g]||0)+z;for(const g of new Set(m.n.map(grp)))if(!a.has(g))n[g]=(n[g]||0)+z}}
-  const ks=Object.keys(MU).filter(g=>d[g]||n[g]).sort((a,b)=>(d[b]||0)-(d[a]||0)||(n[b]||0)-(n[a]||0)),mx=Math.max(1,...ks.map(g=>(d[g]||0)+(n[g]||0)/2));
+  const ks=Object.keys(MU).filter(g=>d[g]||n[g]).sort((a,b)=>(d[b]||0)+(n[b]||0)/2-(d[a]||0)-(n[a]||0)/2||(d[b]||0)-(d[a]||0)),mx=Math.max(1,...ks.map(g=>(d[g]||0)+(n[g]||0)/2));
   const used=ds.filter(q=>of(q.id).length),open=used.filter(q=>!(q.w||[]).length),sum=used.reduce((a,q)=>a+Math.max(1,(q.w||[]).length),0);
   $('ovB').innerHTML=`<div class="seg" role="group" aria-label="Zeitraum"><button type="button" data-z="t" aria-pressed="${!wk}">Dieses Training</button><button type="button" data-z="w" aria-pressed="${wk}">Ganze Woche</button></div>`+
     (wk?`<p class="note">${used.map(q=>`${esc(q.n)}: ${(q.w||[]).length?wTxt(q.w):'ohne Wochentag'}`).join(' · ')}. Zusammen ${sum} ${sum===1?'Training':'Trainings'}.</p>`:'')+
