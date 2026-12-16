@@ -913,7 +913,7 @@ if(SOLO)(async()=>{
   if(navigator.standalone===false)$('saf').hidden=false;
   setTimeout(async()=>{const z=await second();if(z&&Object.keys(z.ex).length===Object.keys(S.ex).length)$('ver').textContent+=' · doppelt gesichert'},600);
   if(saved)toast('Deine Daten waren weg und wurden aus der zweiten Kopie geholt.',null);
-  try{navigator.storage?.persist?.()}catch(e){}
+  try{navigator.storage?.persist?.()?.catch(()=>{})}catch(e){}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 else (async()=>{
