@@ -103,7 +103,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 5</p>
+<p id="ver">Version 6</p>
 <button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </main>
 
@@ -128,12 +128,21 @@ input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 1
 .sub{margin:24px 0 0;font-size:17px}.sub+p,.note{color:var(--soft);font-size:15px;margin:2px 0 0}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;min-height:58px;padding:9px 14px;margin-top:8px;border-radius:12px;background:var(--key)}
 .opt b{display:block;font-weight:600}.opt small{display:block;font-size:14px;color:var(--soft)}
-.cat{margin-top:8px;border-radius:12px;background:var(--key)}.cat summary,#ov summary,#mD summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600;font-size:17px;-webkit-tap-highlight-color:transparent}
+.cat{margin-top:10px;border-radius:14px;background:var(--key)}.cat summary,#ov summary,#mD summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600;font-size:17px;-webkit-tap-highlight-color:transparent}
 summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
-.cat h4{margin:0;padding:12px 16px 2px;font-size:14px;font-weight:600;color:var(--soft)}
-.it{display:block;width:100%;text-align:start;padding:10px 16px;min-height:54px;border-top:1px solid var(--line)}.it b{display:block;font-weight:600}.it small,.vars small{display:block;color:var(--soft);font-size:14px;line-height:1.3}.it:disabled{opacity:.55}
-.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding:4px 16px 14px}.vars button{background:var(--bg);border-radius:10px;padding:9px 11px;text-align:start;font-weight:600}.vars small{font-weight:500}
-.cat .chips{padding:0 16px 16px;margin:0}.cat .chips button{background:var(--bg)}
+.cat>summary{min-height:60px;font:700 21px/1.15 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
+summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:var(--soft);white-space:nowrap}
+.grp{margin:0 10px 8px;border-radius:12px;background:var(--bg)}.cat>.grp:last-child{margin-bottom:0}.cat[open]{padding-bottom:10px}
+.cat .grp>summary{min-height:52px;padding:0 14px;font-size:18px;font-weight:700;border-radius:12px}
+.cat .grp[open]>summary{background:var(--blue);color:#fff;border-radius:12px 12px 0 0}.grp[open]>summary .ct{color:#ffffffcc}
+.exs{display:grid;gap:8px;padding:0 10px}.grp>.exs{padding:10px}
+.ec{border-radius:11px;background:var(--bg);border:1px solid var(--line)}.grp .ec{background:var(--key);border-color:transparent}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;width:100%;text-align:start;padding:12px 12px 12px 14px;min-height:64px}
+.it b{font-weight:600;font-size:17px;line-height:1.25}.it .pl{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:600 22px/1 system-ui,sans-serif}
+.it .pl svg{width:17px;height:17px}.it .pl.v{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft);transition:transform .15s}.it[aria-expanded=true] .pl.v{transform:rotate(180deg)}
+.it small,.vars small{grid-column:1;display:block;margin-top:3px;font-size:14px;font-weight:500;line-height:1.35;color:var(--soft)}.it small i,.vars small i{font-style:normal;font-weight:600;color:var(--fill)}
+.it:disabled b{color:var(--soft)}.it:disabled .pl{background:var(--ok)}.it:disabled small{color:light-dark(#1c8447,#5fce8c)}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;padding:0 12px 12px}.vars button{border:1.5px solid var(--fill);border-radius:10px;padding:10px 11px;text-align:start;font-weight:600;font-size:16px;align-content:start}.vars button:disabled{border-color:var(--line);color:var(--soft)}
 #ov{margin-top:20px;border-radius:12px;background:var(--key)}#ovB{padding:0 16px 14px}
 .mr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(72px,auto);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.mr b{text-align:end;font-variant-numeric:tabular-nums}.mr em{font-style:normal;font-weight:500;color:var(--soft)}.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}.seg button{background:var(--bg);border-radius:10px;font-weight:600;font-size:15px}#ovB .row button{background:var(--bg)}#ovB .note{margin:8px 0}.mr.hd{grid-template-columns:0 0 1fr;text-align:end;border:0;font-size:13px;color:var(--soft)}
 .mb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--bg)}.mb i{background:var(--fill)}.mb i+i{opacity:.38}
@@ -469,19 +478,27 @@ $('undo').addEventListener('click',()=>{const f=undoFn;hideT();if(f)f()});
 // Menü: oben, was zum Trainingstag passt, darunter der Rest
 const byName=n=>Object.entries(S.ex).find(([,x])=>x.n.toLowerCase()===n.toLowerCase());
 function state(n){const e=byName(n);return !e?'':S.tab in e[1].on?'in':'has'}
+// Hauptmuskel farbig, mit betroffene grau in Klammern
+const mHtml=(h,x)=>{const m={h:sp(h),n:sp(x)};return (m.h.length?`<i>${mTxt({h:m.h,n:[]})}</i>`:'')+(m.n.length?' '+mTxt({h:[],n:m.n}):'')};
+const CHEV='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
 function item(k){
-  const e=EX[k],alt=e.e?e.e+'. ':'';
-  if(e.v)return `<button type="button" class="it" data-v="${k}" aria-expanded="false"><b>${e.n}</b><small>${Object.values(e.v).map(v=>v[0]).join(', ')}</small></button><div class="vars" hidden>${Object.keys(e.v).map(w=>{const f=info(k+':'+w),z=state(f.n);return `<button type="button" data-e="${k}:${w}"${z==='in'?' disabled':''}>${e.v[w][0]}<small>${z==='in'?'schon drin':mTxt({h:sp(f.h),n:sp(f.x)})}</small></button>`}).join('')}</div>`;
-  const z=state(e.n);return `<button type="button" class="it" data-e="${k}"${z==='in'?' disabled':''}><b>${e.n}</b><small>${z==='in'?'schon in diesem Training':alt+mTxt({h:sp(e.h),n:sp(e.x)})}</small></button>`;
+  const e=EX[k];
+  if(e.v)return `<div class="ec"><button type="button" class="it" data-v="${k}" aria-expanded="false"><b>${e.n}</b><small>${Object.values(e.v).map(v=>v[0]).join(', ').replace(/, ([^,]*)$/,' oder $1')}</small><span class="pl v">${CHEV}</span></button><div class="vars" hidden>${Object.keys(e.v).map(w=>{const f=info(k+':'+w),z=state(f.n)==='in';return `<button type="button" data-e="${k}:${w}"${z?' disabled':''}>${e.v[w][0]}<small>${z?'Schon drin':mHtml(f.h,f.x)}</small></button>`}).join('')}</div></div>`;
+  const z=state(e.n)==='in';return `<div class="ec"><button type="button" class="it" data-e="${k}"${z?' disabled':''}><b>${e.n}</b><small>${z?'Schon in diesem Training':(e.e?e.e+'<br>':'')+mHtml(e.h,e.x)}</small><span class="pl" aria-hidden="true">${z?OK:'+'}</span></button></div>`;
 }
+// Merkt sich, welche Listen offen sind, solange die App läuft
+const opened=new Set(),fold=(c,t,n,body)=>`<details class="${c}" data-f="${esc(t)}"${opened.has(S.tab+'|'+t)?' open':''}><summary>${esc(t)}<span class="ct">${n} ${n===1?'Übung':'Übungen'}</span></summary>${body}</details>`;
+$('nL').addEventListener('toggle',e=>{const t=e.target.dataset.f;if(t)opened[e.target.open?'add':'delete'](S.tab+'|'+t)},true);
 function openMenu(){
   const day=days().find(d=>d.id===S.tab),f=fits(day.n),all=!f.size;
-  const pos=u=>{const i=[...f].findIndex(k=>u[1].some(q=>q[0]===k));return i<0?99:i};
-  const list=ok=>[...SEC].sort((a,b)=>pos(a)-pos(b)).map(([t,subs])=>{const u=subs.filter(q=>ok(q[0]));return u.length?`<details class="cat"><summary>${u.length<subs.length?u.map(([,h],i)=>i?h[0].toLowerCase()===h[0]||!h.includes(' ')?h:h[0].toLowerCase()+h.slice(1):h).join(', '):t}</summary>${u.map(([,h,l])=>(h?`<h4>${h}</h4>`:'')+l.map(item).join('')).join('')}</details>`:''}).join('');
+  const pos=u=>{const i=[...f].findIndex(k=>u[1].some(q=>q[0]===k));return i<0?99:i},exs=l=>`<div class="exs">${l.map(item).join('')}</div>`;
+  // Passt nur ein Teil einer Gruppe oder steht sie allein da, kommen die Muskeln direkt in die erste Ebene
+  const list=(ok,top)=>{const c=[...SEC].sort((a,b)=>pos(a)-pos(b)).map(([t,subs])=>[t,subs.filter(q=>ok(q[0])),subs.length]).filter(q=>q[1].length);
+    return c.map(([t,u,n])=>u.length===1&&!u[0][1]?fold('cat',t,u[0][2].length,exs(u[0][2])):u.length<n||top&&c.length===1?u.map(([,h,l])=>fold('cat',h,l.length,exs(l))).join(''):fold('cat',t,new Set(u.flatMap(q=>q[2])).size,u.map(([,h,l])=>fold('grp',h,l.length,exs(l))).join(''))).join('')};
   const rest=Object.entries(S.ex).filter(([,v])=>!(S.tab in v.on)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'de'));
-  const old=rest.length?`<details class="cat"><summary>Deine bisherigen Übungen (${rest.length})</summary><div class="chips" id="oldL">${rest.map(([k,v])=>`<button type="button" data-o="${esc(k)}">${esc(v.n)}${+v.w?` · ${esc(fmt(+v.w))} kg`:''}</button>`).join('')}</div></details>`:'';
+  const old=rest.length?fold('cat','Deine bisherigen',rest.length,`<div class="exs">${rest.map(([k,v])=>{const m=mus(v);return `<div class="ec"><button type="button" class="it" data-o="${esc(k)}"><b>${esc(v.n)}${+v.w?` · ${esc(fmt(+v.w))} kg`:''}</b><small>${m?mHtml(m.h.join(' '),m.n.join(' ')):''}</small><span class="pl" aria-hidden="true">+</span></button></div>`}).join('')}</div>`):'';
   const more=all?'':list(q=>!f.has(q));
-  $('nL').innerHTML=`<h3 class="sub">${all?'Muskelgruppen':'Passt zu '+esc(day.n)}</h3>${list(q=>all||f.has(q))}${old}${more?`<h3 class="sub">Andere Muskelgruppen</h3>${more}`:''}`;
+  $('nL').innerHTML=`<h3 class="sub">${all?'Muskelgruppen':'Passt zu '+esc(day.n)}</h3>${list(q=>all||f.has(q),true)}${old}${more?`<h3 class="sub">Andere Muskelgruppen</h3>${more}`:''}`;
   $('dMenu').showModal();$('dMenu').scrollTop=0;document.activeElement.blur();
 }
 function take(id){const x=S.ex[id];if(x){x.on[S.tab]=end(S.tab);touch(id)}hideT();$('dMenu').close();render();if(x)toast(`${x.n} übernommen${x.w?`, mit ${fmt(x.w)} kg`:''}.`,()=>{if(S.ex[id]){delete S.ex[id].on[S.tab];touch(id);render()}})}

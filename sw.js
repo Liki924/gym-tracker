@@ -1,6 +1,6 @@
 // Macht die App offline nutzbar: Kopie zuerst, im Hintergrund aktualisieren
 // Bei jedem Update den Namen in C hochzählen, sonst merken die Handys nichts davon
-const C='gym-log-v5',F=['./','index.html','manifest.json','icon.png'];
+const C='gym-log-v6',F=['./','index.html','manifest.json','icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 // Nach einem Update die offene App gleich neu laden. Nicht auf navigate warten, sonst blockiert sich das gegenseitig
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
