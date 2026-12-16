@@ -141,7 +141,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <div id="today" hidden></div>
 <div id="empty" hidden>
 <svg viewBox="0 0 260 110" aria-hidden="true"><rect x="60" y="48" width="140" height="14" rx="4" fill="var(--soft)"/><rect x="66" y="10" width="22" height="90" rx="6" fill="var(--blue)"/><rect x="172" y="10" width="22" height="90" rx="6" fill="var(--blue)"/><rect x="44" y="24" width="18" height="62" rx="6" fill="var(--yel)"/><rect x="198" y="24" width="18" height="62" rx="6" fill="var(--yel)"/><rect x="30" y="47" width="14" height="16" rx="3" fill="var(--soft)"/><rect x="216" y="47" width="14" height="16" rx="3" fill="var(--soft)"/></svg>
-<h2>Noch keine Übung</h2><p id="emp"></p></div>
+<h2 id="empH">Noch keine Übung</h2><p id="emp"></p></div>
 <button id="start" class="main go" type="button" hidden>Training starten</button>
 <details id="est" hidden><summary></summary><div id="estB"></div></details>
 <div id="prog" hidden><div><b class="num" id="pc"></b><span id="pd"></span></div><p class="track"><i id="pb"></i></p></div>
@@ -153,7 +153,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 8</p>
+<p id="ver">Version 8.1</p>
 <button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </div>
 </main>
@@ -287,7 +287,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 
 <dialog id="dPick" aria-labelledby="pT"><div class="sh"><h2 id="pT">Split</h2><div id="mine"></div>
 <div class="row"><button type="button" id="pEdit">Aktuellen Split bearbeiten</button></div><div class="row"><button type="button" id="pImp">Plan mit KI importieren</button></div><div class="row"><button type="button" id="pPlan">Plan teilen oder laden</button></div>
-<h3 class="sub">Neuer Split</h3><p>Deine Übungen bleiben dabei erhalten.</p><div id="tpl"></div>
+<h3 class="sub" id="pNeu">Neuer Split</h3><p id="pNeuT">Deine Übungen bleiben dabei erhalten.</p><div id="tpl"></div>
 <div class="row"><button type="button" id="pNo">Schließen</button></div></div></dialog>
 
 <dialog id="dAsk" aria-labelledby="aT"><div class="sh big"><h2 id="aT">Training gespeichert</h2><p id="aM" role="status"></p>
@@ -408,16 +408,19 @@ const mTxt=m=>m?m.h.map(mName).join(', ')+(m.n.length?(m.h.length?' ':'')+'('+m.
 const WT=['Mo','Di','Mi','Do','Fr','Sa','So'],wTxt=w=>(w||[]).map(i=>WT[i]).join(', ');
 // Vorlagen mit üblichen Wochentagen
 const TPL=[['Oberkörper A/B + Arme',['Oberkörper A','Oberkörper B','Arme'],[[0],[2],[4]]],['Push / Pull',['Push','Pull'],[[0,3],[1,4]]],['Push / Pull / Beine',['Push','Pull','Beine'],[[0],[2],[4]]],['Oberkörper / Unterkörper',['Oberkörper','Unterkörper'],[[0,3],[1,4]]],['Ganzkörper A/B',['Ganzkörper A','Ganzkörper B'],[[0],[3]]],['Einzelne Muskelgruppen',['Brust','Rücken','Schultern','Arme','Beine'],[[0],[1],[2],[3],[4]]]];
-const first=()=>TPL[0][1].map((n,i)=>({id:'abc'[i],n,w:TPL[0][2][i]}));
+// Leerer Start: ein unsichtbarer Platzhalter, bis der erste Split angelegt ist
+const LEER=()=>({splits:[{id:'s0',n:'',leer:1,days:[{id:'a',n:'Training',w:[]}]}],act:'s0'});
 const uidOf=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const oldPlan=days=>({splits:[{id:'s0',n:days.map(d=>d.n).join()===TPL[0][1].join()?TPL[0][0]:'Mein Split',days}],act:'s0'});
 // Frühere Fassung: ein Tag je Übung (day, o) und nur eine Tagesliste
 const norm=x=>{if(!x.on){x.on=x.day?{[x.day]:x.o||0}:{};delete x.day;delete x.o}if(!x.z)x.z=3;if(!x.c){const l=x.h&&x.h[x.h.length-1];x.c=l?l.d:''}return x};
-let S={uid:null,...oldPlan(first()),logs:[],bw:[],pr:null,pz:120,tr:null,ex:{},dirty:{},tab:'a'};
+let S={uid:null,...LEER(),logs:[],bw:[],pr:null,pz:120,tr:null,ex:{},dirty:{},tab:'a'};
 let had=false,col=null,busy=false,timer=0,ready=false,wait=5000,rev=Date.now(),cur=null,undoFn=null,tt=0;
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.ex&&(l.splits||l.days)){S={...S,...l,...(l.splits?{}:oldPlan(l.days))};delete S.days;Object.values(S.ex).forEach(norm);had=true}}catch(e){}
 
-const split=()=>S.splits.find(x=>x.id===S.act)||S.splits[0],days=()=>split().days;
+const split=()=>S.splits.find(x=>x.id===S.act)||S.splits[0],days=()=>split().days,noS=()=>!!split().leer;
+// Früher war ein Beispiel-Split vorbelegt. Wurde er nie benutzt, kommt er weg
+const tidy=()=>{const p=S.splits[0],[n,d,w]=TPL[0];if(S.splits.length===1&&p.id==='s0'&&p.n===n&&!S.tr&&!S.logs.length&&!Object.keys(S.ex).length&&p.days.map(q=>q.id).join()==='a,b,c'&&p.days.every((q,i)=>q.n===d[i]&&(q.w||[]).join()===w[i].join()))Object.assign(S,LEER(),{tab:'a'})};
 // Zweite Kopie: fällt localStorage auf dem iPhone aus, holt sich die App ihre Daten hier zurück
 let idb=null;
 const openDb=()=>idb||(idb=new Promise((ok,no)=>{const q=indexedDB.open('gymlog',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)}).catch(()=>null));
@@ -582,7 +585,7 @@ $('prOff').addEventListener('click',()=>{$('dPr').close();setPr({off:true});if(v
 $('prNo').addEventListener('click',()=>{$('dPr').close();if(view==='s')stats()});
 setInterval(()=>{if(ready&&pSeen&&pSeen!==pDay()){drawPr();if($('dPr').open)fillPr()}},3e4);
 function show(){
-  if(S.tr)view='t';const t=view==='t';$('vT').hidden=!t;$('vS').hidden=t;$('tabs').hidden=!t;$('pick').hidden=!t;document.querySelector('header').classList.toggle('s',!t);
+  if(S.tr)view='t';const t=view==='t';$('vT').hidden=!t;$('vS').hidden=t;$('tabs').hidden=!t||noS();$('pick').hidden=!t;document.querySelector('header').classList.toggle('s',!t||noS());
   $('nav').hidden=!ready||!!S.tr;document.body.classList.toggle('nav',!$('nav').hidden);for(const b of $('nav').querySelectorAll('button'))b.dataset.p===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(t)drawPr();else stats()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){view=b.dataset.p;hideT();show();scrollTo(0,0)}});
 function panel(){
@@ -597,10 +600,10 @@ function panel(){
 }
 function render(){
   if(!days().some(d=>d.id===S.tab))S.tab=days()[0].id;
-  $('pick').textContent=split().n;$('pick').setAttribute('aria-label','Split wechseln, aktuell '+split().n);
-  $('tabs').innerHTML=days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}${d.w&&d.w.length?`<small>${wTxt(d.w)}</small>`:''}</button>`).join('');
+  const no=noS();$('pick').textContent=no?'Split anlegen':split().n;$('pick').setAttribute('aria-label',no?'Split anlegen':'Split wechseln, aktuell '+split().n);$('empH').textContent=no?'Noch kein Plan':'Noch keine Übung';$('add').textContent=no?'Split anlegen':'Übung hinzufügen';
+  $('tabs').innerHTML=no?'':days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}${d.w&&d.w.length?`<small>${wTxt(d.w)}</small>`:''}</button>`).join('');
   const xs=of(S.tab),load=!ready&&!had;
-  $('empty').hidden=load||xs.length>0;$('emp').textContent=Object.values(S.ex).some(x=>!x.del)?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
+  $('empty').hidden=load||xs.length>0;$('emp').textContent=no?'Leg deinen Split an oder importier den Plan, den du schon hast.':Object.values(S.ex).some(x=>!x.del)?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
   $('list').innerHTML=shown().map(e=>card(e)).join('');
   for(const el of $('list').children)fill(el,S.ex[el.dataset.x]);
   panel();
@@ -778,7 +781,7 @@ function cutEx(how){
   const all=new Set(S.splits.flatMap(p=>p.days.map(q=>q.id)));if(!Object.keys(x.on).some(q=>all.has(q))&&!Object.values(S.ex).some(y=>(y.alt||[]).includes(id)))x.del=1;
   if(S.tr&&S.tr.go===id)S.tr.go='';touch(id);touch('plan');render();
   toast(t,()=>{swap(old);if(days().some(q=>q.id===tab)){S.tab=tab;render()}})}
-$('add').addEventListener('click',openMenu);$('exOk').addEventListener('click',saveEx);$('exNo').addEventListener('click',()=>{$('dEx').close();if(!cur)openMenu()});$('exX').addEventListener('click',()=>$('dEx').close());
+$('add').addEventListener('click',()=>noS()?$('pick').click():openMenu());$('exOk').addEventListener('click',saveEx);$('exNo').addEventListener('click',()=>{$('dEx').close();if(!cur)openMenu()});$('exX').addEventListener('click',()=>$('dEx').close());
 $('fN').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 // Verschieben: innerhalb eines Supersatzes oder der ganze Block
 const blk=d=>{const bl=[];for(const [id] of of(d)){const m=mates(id,d);if(m.length&&m[0]!==id)continue;bl.push(m.length?m:[id])}return bl};
@@ -986,7 +989,7 @@ function planIn(t){
   for(const id of neu){const x=S.ex[im[id]];if(x.alt)x.alt=x.alt.map(i=>im[i]).filter(Boolean)}for(const i of Object.values(im))touch(i);
   let n=p.n;for(let k=2;S.splits.some(s=>s.n===n);k++)n=p.n.slice(0,36)+' '+k;
   const s={id:uidOf('s'),n,days:p.days.map(d=>({...d,id:dm[d.id]}))};S.splits.push(s);return {s,c:Object.values(q.ex).filter(x=>Object.keys(x.on).length).length}}
-$('pPlan').addEventListener('click',()=>{$('dPick').close();$('plI').value='';$('plE').hidden=true;$('plM').textContent='';$('plN').textContent=`Schickt „${split().n}“ mit Tagen, Übungen, Sätzen und Rep-Zielen. Deine Gewichte, dein Log und deine Notizen bleiben bei dir.`;$('plS').hidden=!navigator.share;$('dPlan').showModal();$('dPlan').scrollTop=0;document.activeElement.blur()});
+$('pPlan').addEventListener('click',()=>{$('dPick').close();$('plI').value='';$('plE').hidden=true;$('plM').textContent='';$('plN').textContent=`Schickt „${split().n}“ mit Tagen, Übungen, Sätzen und Rep-Zielen. Deine Gewichte, dein Log und deine Notizen bleiben bei dir.`;const no=noS();$('plT').textContent=no?'Plan laden':'Plan teilen';$('plN').hidden=$('plC').parentNode.hidden=no;$('plS').hidden=no||!navigator.share;$('dPlan').showModal();$('dPlan').scrollTop=0;document.activeElement.blur()});
 $('plS').addEventListener('click',async()=>{try{await navigator.share({text:planTxt()});$('plM').textContent='Plan gesendet.'}catch(e){if(e.name!=='AbortError')$('plM').textContent='Senden ging nicht. Nimm „Plan kopieren“.'}});
 $('plC').addEventListener('click',async()=>{const t=planTxt();try{await navigator.clipboard.writeText(t);$('plM').textContent='Kopiert. Füg es jetzt im Chat mit deinem Freund ein.'}catch(e){$('plI').value=t;$('plI').focus();$('plI').select();$('plM').textContent='Automatisch kopieren ging nicht. Der Text steht unten markiert, kopier ihn von Hand.'}});
 $('plL').addEventListener('click',()=>{const old=snap1(),q=planIn($('plI').value);$('plE').textContent=/"app":"gymlog"/.test($('plI').value)?'Das ist ein Backup, kein Plan. Backups lädst du ganz unten unter „Backup“.':'Das ist kein vollständiger Plan. Kopier die ganze Nachricht.';$('plE').hidden=!!q;if(!q)return;
@@ -1021,9 +1024,10 @@ $('vS').addEventListener('click',e=>{
   if(e.target.closest('#bwS')){const w=num($('bwI').value),er=!(w>=20&&w<=400)?'Trag dein Gewicht in kg ein, z. B. 80,5.':'';$('bwE').textContent=er;$('bwE').hidden=!er;if(er)return;setBw(w);document.activeElement.blur();stats();toast('Gewicht für heute gespeichert.',null)}});
 addEventListener('resize',()=>{if(view==='s'&&document.activeElement.id!=='bwI')stats()});
 
-function use(id){S.act=id;S.tab=days()[0].id;touch('plan');hideT();render()}
+function use(id){S.splits=S.splits.filter(p=>!p.leer||p.id===id);S.act=id;S.tab=days()[0].id;touch('plan');hideT();render()}
 $('pick').addEventListener('click',()=>{
-  $('mine').innerHTML=S.splits.map(p=>`<button type="button" class="opt" data-s="${esc(p.id)}" aria-current="${p.id===split().id}"><span><b>${esc(p.n)}</b><small>${esc(p.days.map(d=>d.n+(d.w&&d.w.length?' ('+wTxt(d.w)+')':'')).join(', '))}</small></span><em>${p.id===split().id?'Aktiv':''}</em></button>`).join('');
+  const no=noS();$('pT').textContent=no?'Split anlegen':'Split';$('pEdit').parentNode.hidden=$('pNeu').hidden=$('pNeuT').hidden=no;$('pPlan').textContent=no?'Plan von einem Freund laden':'Plan teilen oder laden';
+  $('mine').innerHTML=no?'':S.splits.map(p=>`<button type="button" class="opt" data-s="${esc(p.id)}" aria-current="${p.id===split().id}"><span><b>${esc(p.n)}</b><small>${esc(p.days.map(d=>d.n+(d.w&&d.w.length?' ('+wTxt(d.w)+')':'')).join(', '))}</small></span><em>${p.id===split().id?'Aktiv':''}</em></button>`).join('');
   $('tpl').innerHTML=TPL.map(([n,d,w],i)=>S.splits.some(p=>p.n===n)?'':`<button type="button" class="opt" data-t="${i}"><span><b>${n}</b><small>${d.map((q,k)=>q+' ('+wTxt(w[k])+')').join(', ')}</small></span></button>`).join('')+'<button type="button" class="opt" data-t="own"><span><b>Eigener Split</b><small>Name und Tage selbst festlegen</small></span></button>';
   $('dPick').showModal();$('dPick').scrollTop=0;document.activeElement.blur()});
 $('mine').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('dPick').close();if(b.dataset.s!==split().id)use(b.dataset.s)}});
@@ -1057,7 +1061,7 @@ function parse(t){
   let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return null}
   if(!j||j.app!=='gymlog'||!Array.isArray(j.splits)||!j.ex||typeof j.ex!=='object')return null;
   const n=(v,d,m)=>Number.isFinite(v)&&v>=0&&v<=m?v:d,i=(v,d)=>Math.round(n(v,d,600)),str=(v,l)=>String(v??'').slice(0,l);
-  const splits=j.splits.filter(p=>p&&okId(p.id)&&Array.isArray(p.days)).map(p=>({id:p.id,n:str(p.n,40)||'Split',days:p.days.filter(d=>d&&okId(d.id)).map(d=>({id:d.id,n:str(d.n,30)||'Tag',...(Array.isArray(d.w)?{w:WT.map((_,i)=>i).filter(i=>d.w.includes(i))}:{})}))})).filter(p=>p.days.length);
+  const splits=j.splits.filter(p=>p&&okId(p.id)&&Array.isArray(p.days)).map(p=>({id:p.id,n:p.leer?'':str(p.n,40)||'Split',...(p.leer?{leer:1}:{}),days:p.days.filter(d=>d&&okId(d.id)).map(d=>({id:d.id,n:str(d.n,30)||'Tag',...(Array.isArray(d.w)?{w:WT.map((_,i)=>i).filter(i=>d.w.includes(i))}:{})}))})).filter(p=>p.days.length);
   if(!splits.length)return null;const ex={};
   for(const [k,x] of Object.entries(j.ex)){if(!okId(k)||!x||typeof x!=='object')continue;const on={};for(const [d,o] of Object.entries(x.on||{}))if(okId(d))on[d]=n(o,0,1e6);
     ex[k]={n:str(x.n,60)||'Übung',i:str(x.i,80),w:n(x.w,0,2200),r:i(x.r,8),t:Math.max(1,i(x.t,12)),l:i(x.l,8),s:n(x.s,2.5,250)||2.5,a:!!x.a,on,h:(Array.isArray(x.h)?x.h:[]).filter(v=>v&&/^\d{4}-\d\d-\d\d$/.test(v.d)).slice(-300).map(v=>({d:v.d,w:n(v.w,0,2200),r:i(v.r,0),...(Array.isArray(v.z)&&v.z.length?{z:v.z.slice(0,40).map(q=>({w:n(q?.w,0,2200),r:i(q?.r,0)}))}:{})})),z:Math.min(10,Math.max(1,i(x.z,3))),c:isD(x.c)?x.c:'',...(x.u==='s'?{u:'s'}:{}),...(x.lb?{lb:1}:{}),...(typeof x.k==='string'&&info(x.k)?{k:x.k}:{})};
@@ -1091,7 +1095,7 @@ $('w1Y').addEventListener('click',()=>{$('dDel1').close();$('dDel2').showModal()
 $('w2Y').addEventListener('click',async()=>{
   gone=true;$('w2Y').disabled=true;
   try{const d=await openDb();if(d)await new Promise((ok,no)=>{const q=d.transaction('kv','readwrite');q.objectStore('kv').clear();q.oncomplete=ok;q.onerror=q.onabort=no})}catch(e){}
-  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...oldPlan(first()),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
+  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...LEER(),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
   try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
   location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
@@ -1115,7 +1119,7 @@ const slow=setTimeout(()=>{if(!ready){had=true;render();say('Verbindung dauert. 
 if(SOLO)(async()=>{
   const b=await Promise.race([second(),new Promise(ok=>setTimeout(ok,3000,null))]);clearTimeout(slow);
   let saved=false;if(b&&(!had||(b.ts||0)>(S.ts||0))){saved=!had&&Object.keys(b.ex).length>0;S={...S,...b};Object.values(S.ex).forEach(norm)}
-  ready=true;if(had||b)keep();stale();goToday();$('pick').disabled=false;render();solo();
+  tidy();ready=true;if(had||b)keep();stale();goToday();$('pick').disabled=false;render();solo();
   try{if(sessionStorage.getItem('gymlog-weg')){sessionStorage.removeItem('gymlog-weg');toast('Alles gelöscht. Du startest bei null.',null)}}catch(e){}
   if(navigator.standalone===false)$('saf').hidden=false;
   setTimeout(async()=>{const z=await second();if(z&&Object.keys(z.ex).length===Object.keys(S.ex).length)$('ver').textContent+=' · doppelt gesichert'},600);
