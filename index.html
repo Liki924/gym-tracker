@@ -611,10 +611,13 @@ function render(){
 function log(x,w,r){const d=today(),h=x.h||(x.h=[]),l=h[h.length-1];x.c=d;if(l&&l.d===d){if(l.z)return;h.pop()}h.push({d,w,r});if(h.length>300)h.shift()}
 function toast(m,fn){$('tmsg').textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideT,8000)}
 function hideT(){$('toast').hidden=true;undoFn=null}
+// Mehr Gewicht heißt: Reps zurück auf den unteren Wert. Geht das Gewicht gleich wieder runter, kommen die alten Reps zurück
+const upR={};
 function press(id,k,el){
   const x=S.ex[id],L=live(),r2=n=>Math.round(n*100)/100;
-  if(k==='w+')x.w=r2(x.w+x.s);
-  if(k==='w-')x.w=Math.max(0,r2(x.w-x.s));
+  if(k==='w+'){if((x.w>0||isB(x))&&!isO(x,'l')&&x.r>x.l){upR[id]={w:x.w,r:x.r};x.r=x.l}x.w=r2(x.w+x.s)}
+  if(k==='w-'){x.w=Math.max(0,r2(x.w-x.s));const u=upR[id];if(u&&x.w<=u.w){if(x.r===x.l)x.r=u.r;delete upR[id]}}
+  if(k[0]==='r')delete upR[id];
   const q=isS(x)?5:1;
   if(k==='r-')x.r=Math.max(0,x.r-q);
   if(k==='r+')x.r=Math.min(lim(x),x.r+q);
@@ -728,13 +731,15 @@ function showW(){const x=fKg(),t=isB(x);for(const b of $('fA').children)b.setAtt
   $('fAn').textContent=!aa?'Dein eigener Wert. Regler an, dann rechnet die App wieder.':t?'Bei Übungen mit dem eigenen Körper ohne Extragewicht, 5 bis 6 Reps.':!x.w?'Trag oben dein Gewicht ein, dann rechnet die App.':aw>1?'40 % und 80 % von deinem Arbeitsgewicht, je 5 bis 6 Reps.':'80 % von deinem Arbeitsgewicht, 5 bis 6 Reps.'}
 $('fA').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){const o=aw;aw=+b.dataset.n;if(!aa&&aw>1&&o<2&&!$('fA2').value)$('fA2').value=$('fA1').value;showW()}});
 $('fAa').addEventListener('click',()=>{aa=!aa;showW()});for(const i of ['fA1','fA2'])$(i).addEventListener('input',()=>{if(aa){aa=false;const v=$(i).value;showW();$(i).value=v}});
+let rOwn=false;$('fR').addEventListener('input',()=>{rOwn=true});
+$('fW').addEventListener('input',()=>{const o=cur&&S.ex[cur],w=num($('fW').value),l=$('fL').value.trim();if(!o||rOwn||!(o.w>0)||!l||!(w>=0))return;const lb=!!$('fK').value,was=!!o.lb!==lb?toU(o.w,lb):o.w;$('fR').value=w>was&&o.r>+l?l:o.r});
 for(const [i,e] of [['fW','input'],['fS','input'],['fN','input']])$(i).addEventListener(e,()=>{if(aw)showW()});
 function openEx(id,pre){
   cur=id;const x=id?S.ex[id]:{n:'',w:'',r:8,t:12,l:8,z:3,s:2.5,a:true,on:{[S.tab]:0},h:[],...pre};
   $('exT').textContent=id?'Übung bearbeiten':'Neue Übung';$('exNo').textContent=id?'Abbrechen':'Zurück zur Auswahl';$('only').hidden=!id;$('exE').hidden=true;
   $('fK').value=x.lb?'1':'';unitK();
   $('fD').innerHTML=days().map(d=>`<button type="button" data-d="${esc(d.id)}" aria-pressed="${d.id in x.on}">${esc(d.n)}</button>`).join('');
-  $('fN').value=x.n;$('fI').value=x.i||'';$('fW').value=!x.w?'':String(x.w).replace('.',',');$('fR').value=x.r;$('fT').value=x.t;$('fL').value=x.l;$('fZ').value=x.z;$('fS').value=imV(x.s);for(const [k,i] of [['t','fT'],['l','fL'],['z','fZ'],['s','fS']])if(isO(x,k))$(i).value='';$('fU').value=isS(x)?'s':'';units();fk=x.k||'';fm=x.mu?clone(x.mu):null;$('fAw').hidden=!(S.tab in x.on);$('fAd').textContent='bei „'+days().find(d=>d.id===S.tab).n+'“';aw=(x.wu||{})[S.tab]||0;aa=!x.ww;$('fA1').value=x.ww?imV(x.ww[0]):'';$('fA2').value=x.ww?imV(x.ww[1]):'';showW();$('mD').open=!!id&&!mus(x);showM();
+  $('fN').value=x.n;$('fI').value=x.i||'';$('fW').value=!x.w?'':String(x.w).replace('.',',');$('fR').value=x.r;$('fT').value=x.t;$('fL').value=x.l;$('fZ').value=x.z;$('fS').value=imV(x.s);rOwn=false;for(const [k,i] of [['t','fT'],['l','fL'],['z','fZ'],['s','fS']])if(isO(x,k))$(i).value='';$('fU').value=isS(x)?'s':'';units();fk=x.k||'';fm=x.mu?clone(x.mu):null;$('fAw').hidden=!(S.tab in x.on);$('fAd').textContent='bei „'+days().find(d=>d.id===S.tab).n+'“';aw=(x.wu||{})[S.tab]||0;aa=!x.ww;$('fA1').value=x.ww?imV(x.ww[0]):'';$('fA2').value=x.ww?imV(x.ww[1]):'';showW();$('mD').open=!!id&&!mus(x);showM();
   fa=(x.alt||[]).filter(i=>S.ex[i]).map(i=>'i:'+i);showAl();$('exOut').hidden=!(S.tab in x.on);$('exOut').textContent=`Aus „${days().find(d=>d.id===S.tab).n}“ löschen`;
   const h=[...(x.h||[])].reverse().slice(0,30);
   $('hist').innerHTML=h.length?h.map(v=>`<div><span>${esc(String(v.d).split('-').reverse().join('.'))}</span><b>${esc(setTxt(v,x))}</b></div>`).join(''):'<p class="hint">Füllt sich, sobald du tippst.</p>';
@@ -1109,7 +1114,7 @@ function parse(t){
   return {splits,act:splits.some(p=>p.id===j.act)?j.act:splits[0].id,logs,pr,bw:(Array.isArray(j.bw)?j.bw:[]).filter(v=>v&&isD(v.d)&&v.w>=20&&v.w<=400).slice(-2000).map(v=>({d:v.d,w:v.w})),pz:n(j.pz,120,3600),tr:null,ex};
 }
 const snap1=()=>clone({splits:S.splits,act:S.act,logs:S.logs,bw:S.bw,pr:S.pr||null,pz:S.pz,tr:S.tr,ex:S.ex});
-function swap(q){const ids=new Set([...Object.keys(S.ex),...Object.keys(q.ex)]);S.splits=q.splits;S.act=q.act;S.ex=q.ex;S.logs=q.logs;S.bw=q.bw||[];S.pr=q.pr||null;S.pz=q.pz;S.tr=q.tr;for(const id of ids)touch(id);touch('plan');goToday();render()}
+function swap(q){for(const k in upR)delete upR[k];const ids=new Set([...Object.keys(S.ex),...Object.keys(q.ex)]);S.splits=q.splits;S.act=q.act;S.ex=q.ex;S.logs=q.logs;S.bw=q.bw||[];S.pr=q.pr||null;S.pz=q.pz;S.tr=q.tr;for(const id of ids)touch(id);touch('plan');goToday();render()}
 const done=t=>{S.bk=today();keep();$('bMsg').textContent=t;if(SOLO)solo()};
 const asFile=()=>new File([dump()],'gym-log-backup-'+today()+'.txt',{type:'text/plain'});
 $('bk').addEventListener('click',()=>{$('bIn').value='';$('bE').hidden=true;$('bMsg').textContent=S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup gemacht.';
