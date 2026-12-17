@@ -107,6 +107,8 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 #fAb input.au{color:var(--soft)}#fAw .ln{border:0;padding:4px 0}.fb .or{margin-top:16px}
 .wm{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--key)}.wm b{display:block;font-size:20px;line-height:1.3}.wm span{color:var(--soft);font-size:15px}
 #est{margin-top:4px;color:var(--soft);font-size:15px}#est summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}#est summary::-webkit-details-marker{display:none}#est summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#est[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}#estB{padding:4px 16px 14px;border-radius:14px;background:var(--key)}#estB div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#estB b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}#estB p{margin:10px 0 0;font-size:14px}#estB h4{margin:14px 0 0;font-size:15px;color:var(--ink)}
+.memo.fx{display:flex;align-items:flex-start;gap:6px;width:100%;min-height:0;padding:5px 0;text-align:start;font-weight:500;line-height:1.4}.memo.fx svg{flex:none;width:14px;height:14px;margin-top:3px;opacity:.7}.nts{justify-content:flex-start;gap:0 24px}
+.low{--or:light-dark(#b84a00,#ff9f43);margin-top:12px;padding:12px 14px 14px;border:2px solid var(--or);border-radius:12px;color:var(--or);line-height:1.35}.low b{display:block;font-size:18px}.low p{margin:6px 0 0;font-size:16px}.low div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.low button{min-height:46px;padding:4px 8px;border:2px solid var(--or);border-radius:10px;color:var(--or);font-weight:600}
 .ex.ss{margin-inline:-10px;padding-inline:10px;background:light-dark(#e9effe,#17233f);border-bottom-color:light-dark(#c5d3f7,#2c3f6d)}.ex.ss1{border-radius:14px 14px 0 0;margin-top:12px}.ex.ss9{border-radius:0 0 14px 14px;border-bottom:0;margin-bottom:12px}
 .sl{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--fill)}.ex.next{box-shadow:inset 0 0 0 3px var(--ok)}.ex.next:not(.ss){margin-inline:-10px;padding-inline:10px;border-radius:14px}
 .sets .w{box-shadow:inset 0 0 0 1.5px var(--soft);font-size:14px}.sets .w.y{background:none;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
@@ -223,10 +225,10 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <div><label for="fK">Gewicht in</label><select id="fK"><option value="">Kilo (kg)</option><option value="1">Pounds (lb)</option></select></div>
 <div><label for="fU">Gezählt wird in</label><select id="fU"><option value="">Reps</option><option value="s">Sekunden</option></select></div>
 </div>
+<label for="fI">Feste Notiz</label><input id="fI" maxlength="160" autocomplete="off" placeholder="z. B. Sitz 4">
 <div id="fAw"><h3 class="sub">Aufwärmen</h3><div class="ln"><span>Aufwärmsätze<small id="fAd"></small></span><div class="cn" id="fA" role="group" aria-label="Aufwärmsätze"><button type="button" data-n="0">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button></div></div>
 <div id="fAb"><div class="g2"><div><label for="fA1" id="lA1">Aufwärmgewicht (kg)</label><input id="fA1" inputmode="decimal" autocomplete="off"></div><div id="fA2b"><label for="fA2" id="lA2">2. Aufwärmsatz (kg)</label><input id="fA2" inputmode="decimal" autocomplete="off"></div></div>
 <button type="button" class="sw" id="fAa" role="switch" aria-checked="true"><span>Automatischer Wert?</span><i></i></button><p class="note" id="fAn"></p></div></div>
-<label for="fI">Feste Notiz</label><input id="fI" maxlength="80" autocomplete="off" placeholder="z. B. Sitz 4">
 <label id="fDl">Trainingstage</label><div class="chips" id="fD" role="group" aria-labelledby="fDl"></div>
 <h3 class="sub">Ersatzübungen</h3><p>Falls das Gerät besetzt oder kaputt ist.</p><div id="fAl"></div><div class="row"><button type="button" id="alAdd">Ersatzübung hinterlegen</button></div>
 <p class="err" id="exE" role="alert" hidden></p>
@@ -476,6 +478,8 @@ const opn=x=>(x.ns||[]).filter(n=>n.o),noteOld=(x,L)=>opn(x).filter(n=>!L||n.a<S
 const OPEN={z:'Sätze',l:'Rep-Bereich',t:'Rep-Bereich',s:'Gewichtsschritt'},isO=(x,k)=>!!x.q&&x.q.includes(k),openTxt=x=>[...new Set((x.q||[]).map(k=>OPEN[k]))].join(', ');
 const wuAuto=(x,i,n)=>{if(isB(x)||!(x.w>0))return 0;const v=Math.round(x.w*(n>1&&!i?.4:.8)/x.s)*x.s;return Math.max(0,Math.round((v>=x.w?x.w-x.s:v)*100)/100)};
 const wuKg=(x,i,n)=>x.ww&&x.ww[i]>=0?x.ww[i]:wuAuto(x,i,n),wuTx=(x,v)=>v>0?fmt(v)+' '+ke(x):isB(x)?'ohne Extragewicht':'';
+const PEN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.6-2.8L10.8 3l2.2 2.2-7.2 7.2z"/></svg>';
+const ntLinks=(x,ein)=>{const f=x.i?'':'<button type="button" class="back" data-k="fix">Feste Notiz</button>',e=ein?'<button type="button" class="back" data-k="note">Einmalige Notiz</button>':'';return f||e?`<div class="lnk nts">${f}${e}</div>`:''};
 const warmTxt=x=>{const n=(x.wu||{})[S.tab]||0,k=Array.from({length:n},(_,i)=>wuTx(x,wuKg(x,i,n))).filter(Boolean);return n?` + ${n} ${n===1?'Aufwärmsatz':'Aufwärmsätze'}${k.length?` (${[...new Set(k)].join(', ')})`:''}`:''};
 const warmBox=(x,i,n)=>{const t=wuTx(x,wuKg(x,i,n));return `<div class="wm" data-i="${i}" data-n="${n}"><b>Aufwärmen${t?(t[0]==='o'?' ':' mit ')+t:''}</b><span>${t?'':'Mit deutlich weniger Gewicht als sonst. '}${isS(x)?'Etwa 15 Sekunden':'5 bis 6 Reps'}, zählt nicht mit.${x.w>0&&t?` Danach ${fmt(x.w)} ${ke(x)}${isB(x)?' extra':''}.`:''}</span></div>`};
 function card(e,fresh){
@@ -485,7 +489,7 @@ function card(e,fresh){
 <div class="step"><div class="val"><b class="num"></b><small class="goal"></small></div><button type="button" data-k="r-" aria-label="${isS(x)?'5 Sekunden':'Eine Rep'} weniger">−</button><button type="button" data-k="r+" aria-label="${isS(x)?'5 Sekunden':'Eine Rep'} mehr">+</button></div></div>
 <div class="bar" aria-hidden="true"></div>`;
   const cls=mi<0?'':` ss${mi===0&&!e.alt||mi===0&&!got1(e.o).length?' ss1':''}${mi===m.length-1&&!e.part?' ss9':''}`;
-  return `<section class="ex${cls}${L&&S.tr.go===id?' next':''}" data-x="${esc(id)}" data-s="${esc(e.o)}">${mi===0&&!(e.alt&&got1(e.o).length)?'<p class="sl">Supersatz, Pause erst danach</p>':''}${e.alt?`<p class="sl">Ersatz für ${esc(S.ex[e.o].n)}</p>`:''}<div class="nr"><button type="button" class="name" data-k="edit"><h2>${esc(x.n)}</h2><span>Bearbeiten</span></button>${of(S.tab).length>1?`<button type="button" class="grip" aria-label="${esc(x.n)} verschieben">${GRIP}</button>`:''}</div>${mus(x)?`<p class="mus">${esc(mTxt(mus(x)))}</p>`:''}${x.i?`<p class="memo">${esc(x.i)}</p>`:''}${e.part?'':noteOld(x,L).map(n=>L?`<div class="nt"><b>Vom letzten Mal (${dTxt(n.d)})</b>${esc(n.t)}</div>`:`<button type="button" class="nt" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}${x.q&&x.q.length&&!e.part?`<div class="op"><span>Noch offen: ${openTxt(x)}</span><button type="button" data-k="edit">Eintragen</button></div>`:''}${cells}${wl?warmBox(x,wd,wn):''}${done?'':step}<div class="yay" role="status" hidden><b>Let’s go!</b>Du kannst ohne schlechtes Gewissen Gewicht steigern!<button type="button" data-k="up"></button></div><p class="hint"></p>${L?'<p class="chg"></p>':`<div class="cl"><p class="chg"></p>${opn(x).length?'':'<button type="button" class="back" data-k="note">Einmalige Notiz</button>'}</div>`}${wl?`<button type="button" class="main go" data-k="wok">Aufwärmsatz ${wd+1}/${wn} fertig</button>`:L&&!done?`<button type="button" class="main go" data-k="set">Satz ${k+1}/${z} fertig</button>`:''}${L?`<div class="lnk">${k?'<button type="button" class="back" data-k="unset">Letzten Satz zurücknehmen</button>':''}${wl?'<button type="button" class="back" data-k="wno">Aufwärmen überspringen</button>':''}${e.alt&&!k?'<button type="button" class="back" data-k="orig">Zurück zur eigentlichen Übung</button>':!done&&!e.alt?'<button type="button" class="back" data-k="alt">Besetzt? Ersatz nehmen</button>':''}${!e.part&&!noteNew(x,L).length?'<button type="button" class="back" data-k="note">Einmalige Notiz</button>':''}</div>${e.part?'':noteNew(x,L).map(n=>`<button type="button" class="nt q" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}`:''}</section>`;
+  return `<section class="ex${cls}${L&&S.tr.go===id?' next':''}" data-x="${esc(id)}" data-s="${esc(e.o)}">${mi===0&&!(e.alt&&got1(e.o).length)?'<p class="sl">Supersatz, Pause erst danach</p>':''}${e.alt?`<p class="sl">Ersatz für ${esc(S.ex[e.o].n)}</p>`:''}<div class="nr"><button type="button" class="name" data-k="edit"><h2>${esc(x.n)}</h2><span>Bearbeiten</span></button>${of(S.tab).length>1?`<button type="button" class="grip" aria-label="${esc(x.n)} verschieben">${GRIP}</button>`:''}</div>${mus(x)?`<p class="mus">${esc(mTxt(mus(x)))}</p>`:''}${x.i?e.part?`<p class="memo">${esc(x.i)}</p>`:`<button type="button" class="memo fx" data-k="fix" aria-label="Feste Notiz ändern: ${esc(x.i)}">${esc(x.i)}${PEN}</button>`:''}${e.part?'':noteOld(x,L).map(n=>L?`<div class="nt"><b>Vom letzten Mal (${dTxt(n.d)})</b>${esc(n.t)}</div>`:`<button type="button" class="nt" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}${x.q&&x.q.length&&!e.part?`<div class="op"><span>Noch offen: ${openTxt(x)}</span><button type="button" data-k="edit">Eintragen</button></div>`:''}${cells}${wl?warmBox(x,wd,wn):''}${done?'':step}${e.part?'':'<div class="low" role="status" hidden><b></b><p>Schlechter Tag? Kann passieren, bleib ruhig drauf. War es eher Ego? Dann geh lieber ein Gewicht runter.</p><div><button type="button" data-k="stay">Ich bleibe</button><button type="button" data-k="down"></button></div></div>'}<div class="yay" role="status" hidden><b>Let’s go!</b>Du kannst ohne schlechtes Gewissen Gewicht steigern!<button type="button" data-k="up"></button></div><p class="hint"></p><p class="chg"></p>${L?'':ntLinks(x,!opn(x).length)}${wl?`<button type="button" class="main go" data-k="wok">Aufwärmsatz ${wd+1}/${wn} fertig</button>`:L&&!done?`<button type="button" class="main go" data-k="set">Satz ${k+1}/${z} fertig</button>`:''}${L?`<div class="lnk">${k?'<button type="button" class="back" data-k="unset">Letzten Satz zurücknehmen</button>':''}${wl?'<button type="button" class="back" data-k="wno">Aufwärmen überspringen</button>':''}${e.alt&&!k?'<button type="button" class="back" data-k="orig">Zurück zur eigentlichen Übung</button>':!done&&!e.alt?'<button type="button" class="back" data-k="alt">Besetzt? Ersatz nehmen</button>':''}</div>${e.part?'':ntLinks(x,!noteNew(x,L).length)}${e.part?'':noteNew(x,L).map(n=>`<button type="button" class="nt q" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}`:''}</section>`;
 }
 function fill(el,x){
   const n=el.querySelectorAll('.num'),B=isB(x),ex=B?' extra':'',sg=isS(x)?12:Math.min(x.t,40),L=live(),a=L?got1(el.dataset.x):[],up=fmt(x.w+x.s),left=x.t-Math.max(x.r,...a.filter(v=>v.w===x.w).map(v=>v.r));
@@ -496,6 +500,8 @@ function fill(el,x){
   y.hidden=!hit;y.classList.toggle('new',hit&&!was&&el.dataset.seen==='1');el.dataset.seen='1';const lh=(x.h||[])[(x.h||[]).length-1];y.querySelector('button').hidden=isO(x,'s')||(!x.w&&!B)||(L&&n.length>0&&!(lh&&lh.w===x.w&&lh.r>=x.t));y.querySelector('button').textContent=`Auf ${up} ${ke(x)}${ex} steigern`;
   const hi=el.querySelector('.hint');hi.hidden=hit&&(x.w>0||B);
   hi.textContent=!n.length?(!x.w?(B?'Nächstes Mal wieder ohne Extragewicht':'Ohne Gewicht gespeichert'):x.w>top1(a).w?`Nächstes Mal ${fmt(x.w)} ${ke(x)}${ex}, Start bei ${cnt(x,x.r)}`:`Nächstes Mal wieder ${fmt(x.w)} ${ke(x)}${ex}`):!x.w&&!B?'Noch kein Gewicht. Tipp auf den Strich und trag es ein.':isO(x,'t')?'':isO(x,'s')?`Noch ${cnt(x,left)}, dann kannst du steigern`:`Noch ${cnt(x,left)}, dann kannst du auf ${up} ${ke(x)}${ex}`;
+  const lo=el.querySelector('.low');if(lo){const a0=a[0],dn=Math.round((x.w-x.s)*100)/100;lo.hidden=!(a0&&!isO(x,'l')&&a0.r<x.l&&x.w===a0.w&&x.w>0&&(dn>0||B&&dn===0)&&!(S.tr.low||{})[el.dataset.x]);
+    if(!lo.hidden){lo.querySelector('b').textContent=`Nur ${cnt(x,a0.r)}, dein Minimum ist ${x.l}. Willst du auf ${fmt(x.w)} ${ke(x)}${ex} bleiben?`;lo.querySelector('[data-k=down]').textContent=isO(x,'s')?'Ein Gewicht runter':!dn?'Ohne Extragewicht':`Runter auf ${fmt(dn)} ${ke(x)}${ex}`}}
   const wb=el.querySelector('.wm'),wx=el.querySelector('.wx');if(wb)wb.outerHTML=warmBox(x,+wb.dataset.i,+wb.dataset.n);if(wx)wx.textContent=warmTxt(x);
   const p=L?[...(x.h||[])].reverse().find(v=>v.d<S.tr.d):null;
   el.querySelector('.chg').textContent=L?(p?`Letztes Mal (${dTxt(p.d)}): ${setTxt(p,x)}`:''):x.c?'Zuletzt geändert: '+ago(x.c):'';
@@ -618,6 +624,7 @@ function press(id,k,el){
   if(k==='w+'){if((x.w>0||isB(x))&&!isO(x,'l')&&x.r>x.l){upR[id]={w:x.w,r:x.r};x.r=x.l}x.w=r2(x.w+x.s)}
   if(k==='w-'){x.w=Math.max(0,r2(x.w-x.s));const u=upR[id];if(u&&x.w<=u.w){if(x.r===x.l)x.r=u.r;delete upR[id]}}
   if(k[0]==='r')delete upR[id];
+  if(L&&k[0]==='w'){const a0=got1(id)[0];if(a0&&a0.r<x.l&&(k==='w-'||S.tr.low&&S.tr.low[id]===2)){S.tr.low={...S.tr.low};if(x.w<a0.w)S.tr.low[id]=2;else delete S.tr.low[id];touch('plan')}}
   const q=isS(x)?5:1;
   if(k==='r-')x.r=Math.max(0,x.r-q);
   if(k==='r+')x.r=Math.min(lim(x),x.r+q);
@@ -631,7 +638,11 @@ function raise(id){const x=S.ex[id],old=clone(x);x.w=Math.round((x.w+x.s)*100)/1
 // Trainingsmodus
 function redo(id,fresh){const f=()=>[...$('list').children].find(e=>e.dataset.x===id),el=f(),en=shown().find(e=>e.id===id);if(el&&en){el.outerHTML=card(en,fresh);fill(f(),S.ex[id])}else render();for(const c of $('list').children)c.classList.toggle('next',!!S.tr&&S.tr.go===c.dataset.x);panel()}
 function write(id){const t=S.tr,x=S.ex[id],h=x.h||(x.h=[]),z=[...(t.base[id]||[]),...got1(id).map(v=>({w:v.w,r:v.r}))];if(h.length&&h[h.length-1].d===t.d)h.pop();if(z.length)h.push({d:t.d,...top1(z),z});if(h.length>300)h.shift()}
-function settle(id){const x=S.ex[id],b=top1(got1(id));if(x.w>b.w)return;x.w=b.w;x.r=b.r}
+// low: 1 = bleibt drauf, 2 = geht runter. Dann gilt das leichtere Gewicht auch fürs nächste Mal
+function low(id,v){const t=S.tr,x=S.ex[id];if(!t)return;const o={w:x.w,r:x.r},set=n=>{t.low={...t.low};if(n)t.low[id]=n;else delete t.low[id];touch('plan')};set(v);
+  if(v===2){x.w=Math.max(0,Math.round((x.w-x.s)*100)/100);x.r=x.l;delete upR[id];touch(id)}redo(id);
+  if(v===2)toast(`Jetzt ${fmt(x.w)} ${ke(x)}${isB(x)?' extra':''}, Start bei ${cnt(x,x.r)}`,()=>{if(S.tr===t&&S.ex[id]){Object.assign(S.ex[id],o);set(0);touch(id);render()}})}
+function settle(id){const x=S.ex[id],a=got1(id),b=top1(a);if(S.tr&&S.tr.low&&S.tr.low[id]===2){const g=a.filter(v=>v.w===x.w);if(g.length)x.r=top1(g).r;return}if(x.w>b.w)return;x.w=b.w;x.r=b.r}
 let lastTap=0;
 const slotDone=o=>got1(o).length+(subOf(o)?got1(subOf(o)).length:0);
 // Nächste Übung im Supersatz, die in dieser Runde noch fehlt
@@ -646,7 +657,7 @@ function tick(id){
   if(t.go){const q=[...$('list').children].find(e=>e.dataset.x===t.go);if(q)q.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
 function warmUp(id,all){const t=S.tr,en=running().find(e=>e.id===id),now=Date.now();if(!en||now-lastTap<800)return;lastTap=now;t.wu=t.wu||{};t.wu[id]=all?warm(en):(t.wu[id]||0)+1;if(!all){t.last=now;t.rs=now;t.go=''}touch('plan');redo(id)}
-function untick(id){const t=S.tr,a=got1(id),x=S.ex[id];if(!a.length)return;const v=a.pop();x.w=v.w;x.r=v.r;write(id);hideT();lastTap=0;
+function untick(id){const t=S.tr,a=got1(id),x=S.ex[id];if(!a.length)return;const v=a.pop();x.w=v.w;x.r=v.r;if(!a.length&&t.low)delete t.low[id];write(id);hideT();lastTap=0;
   const all=Object.values(t.sets).flat().map(q=>q.at);t.last=all.length?Math.max(...all):null;t.rs=t.last;t.go='';touch(id);touch('plan');redo(id)}
 function finish(quiet){
   const t=S.tr,n=tally(),m=mins();if(!t)return;
@@ -670,7 +681,7 @@ $('lg').addEventListener('click',()=>{
   $('ll').innerHTML=ds.length?ds.map(d=>`<section class="day"><h3>${esc(dTxt(d))}</h3>${S.logs.filter(l=>l.d===d).map(l=>`<small>${esc(l.n)}: ${+l.c} von ${+l.p} Sätzen, ${+l.m} min</small>`).join('')}${by[d].map(([n,v,x])=>`<div><span>${esc(n)}${!v||v.z?'':'<small>geändert, ohne Trainingsmodus</small>'}</span><b>${v?esc(setTxt(v,x)):''}</b></div>${(x.ns||[]).filter(q=>q.d===d).map(q=>`<p class="nl">Notiz: ${esc(q.t)}</p>`).join('')}`).join('')}</section>`).join(''):'<p class="note">Noch leer. Hier steht ab jetzt jeder Tag, an dem du trainierst oder was änderst.</p>';
   $('dLog').showModal();$('dLog').scrollTop=0;document.activeElement.blur()});
 $('lNo').addEventListener('click',()=>$('dLog').close());
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='alt'?openAlt(el.dataset.s):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='fix'?openNt(id,1):k==='stay'?low(id,1):k==='down'?low(id,2):k==='alt'?openAlt(el.dataset.s):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.tab=b.dataset.d;keep();render()}});
 $('undo').addEventListener('click',()=>{const f=undoFn;hideT();if(f)f()});
 
@@ -876,13 +887,15 @@ $('wuNo').addEventListener('click',()=>$('dWu').close());
 
 // Notiz fürs nächste Mal
 const NTC=['Richtig guter Tag','Gut gegessen','Gut geschlafen','Schlecht geschlafen','Wenig gegessen','War zu schwer','Nächstes Mal mehr'];
-let ntX='';
+let ntX='',ntF=false;
 const ntCur=()=>{const x=S.ex[ntX],L=live();return x?(L?noteNew(x,L):opn(x)).slice(-1)[0]:null};
-function openNt(id){ntX=id;const x=S.ex[id],c=ntCur();$('ntN').textContent=`${x.n}: Steht nur beim nächsten Mal über der Übung. Danach ist sie weg und nur noch im Trainingslog. Für Dauerhaftes wie „Sitz 4“ gibt es die feste Notiz bei „Bearbeiten“.`;$('ntI').value=c?c.t:'';$('ntDel').hidden=!c;
+// fest = feste Notiz (x.i), sonst die einmalige fürs nächste Mal (x.ns)
+function openNt(id,fest){ntX=id;ntF=!!fest;const x=S.ex[id],t=ntF?x.i:(ntCur()||{}).t;$('ntT').textContent=ntF?'Feste Notiz':'Einmalige Notiz';$('ntC').hidden=ntF;$('ntI').placeholder=ntF?'z. B. Sitz 4, enger Griff':'z. B. Gut geschlafen und viel gegessen, nicht jedes Mal erwarten';
+  $('ntN').textContent=ntF?`${x.n}: Steht jedes Mal unter dem Namen, bis du sie änderst oder löschst.`:`${x.n}: Steht nur beim nächsten Mal über der Übung. Danach ist sie weg und nur noch im Trainingslog. Für Dauerhaftes wie „Sitz 4“ nimm die feste Notiz.`;$('ntI').value=t||'';$('ntDel').hidden=!t;
   $('ntC').innerHTML=NTC.map(t=>`<button type="button">${t}</button>`).join('');$('dNt').showModal();$('dNt').scrollTop=0;document.activeElement.blur()}
 $('ntC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=$('ntI').value.trim();if(!v.toLowerCase().includes(b.textContent.toLowerCase()))$('ntI').value=(v?v.replace(/[,.]$/,'')+', '+b.textContent[0].toLowerCase()+b.textContent.slice(1):b.textContent).slice(0,160)});
 function saveNt(t){const x=S.ex[ntX],c=ntCur();$('dNt').close();if(!x)return;const y=scrollY;
-  if(!t){if(c)x.ns=x.ns.filter(n=>n!==c)}else if(c)c.t=t;else x.ns=[...(x.ns||[]),{d:live()?S.tr.d:today(),t,a:Date.now(),o:1}].slice(-60);touch(ntX);render();scrollTo(0,y)}
+  if(ntF)x.i=t;else if(!t){if(c)x.ns=x.ns.filter(n=>n!==c)}else if(c)c.t=t;else x.ns=[...(x.ns||[]),{d:live()?S.tr.d:today(),t,a:Date.now(),o:1}].slice(-60);touch(ntX);render();scrollTo(0,y)}
 $('ntOk').addEventListener('click',()=>saveNt($('ntI').value.trim().replace(/\s+/g,' ').slice(0,160)));$('ntDel').addEventListener('click',()=>saveNt(''));$('ntNo').addEventListener('click',()=>$('dNt').close());
 
 // Import über die KI des Nutzers: sie übersetzt nur, Muskelgruppen kommen aus dem eigenen Katalog
@@ -1101,7 +1114,7 @@ function parse(t){
   const splits=j.splits.filter(p=>p&&okId(p.id)&&Array.isArray(p.days)).map(p=>({id:p.id,n:p.leer?'':str(p.n,40)||'Split',...(p.leer?{leer:1}:{}),days:p.days.filter(d=>d&&okId(d.id)).map(d=>({id:d.id,n:str(d.n,30)||'Tag',...(Array.isArray(d.w)?{w:WT.map((_,i)=>i).filter(i=>d.w.includes(i))}:{})}))})).filter(p=>p.days.length);
   if(!splits.length)return null;const ex={};
   for(const [k,x] of Object.entries(j.ex)){if(!okId(k)||!x||typeof x!=='object')continue;const on={};for(const [d,o] of Object.entries(x.on||{}))if(okId(d))on[d]=n(o,0,1e6);
-    ex[k]={n:str(x.n,60)||'Übung',i:str(x.i,80),w:n(x.w,0,2200),r:i(x.r,8),t:Math.max(1,i(x.t,12)),l:i(x.l,8),s:n(x.s,2.5,250)||2.5,a:!!x.a,on,h:(Array.isArray(x.h)?x.h:[]).filter(v=>v&&/^\d{4}-\d\d-\d\d$/.test(v.d)).slice(-300).map(v=>({d:v.d,w:n(v.w,0,2200),r:i(v.r,0),...(Array.isArray(v.z)&&v.z.length?{z:v.z.slice(0,40).map(q=>({w:n(q?.w,0,2200),r:i(q?.r,0)}))}:{})})),z:Math.min(10,Math.max(1,i(x.z,3))),c:isD(x.c)?x.c:'',...(x.u==='s'?{u:'s'}:{}),...(x.lb?{lb:1}:{}),...(typeof x.k==='string'&&info(x.k)?{k:x.k}:{})};
+    ex[k]={n:str(x.n,60)||'Übung',i:str(x.i,160),w:n(x.w,0,2200),r:i(x.r,8),t:Math.max(1,i(x.t,12)),l:i(x.l,8),s:n(x.s,2.5,250)||2.5,a:!!x.a,on,h:(Array.isArray(x.h)?x.h:[]).filter(v=>v&&/^\d{4}-\d\d-\d\d$/.test(v.d)).slice(-300).map(v=>({d:v.d,w:n(v.w,0,2200),r:i(v.r,0),...(Array.isArray(v.z)&&v.z.length?{z:v.z.slice(0,40).map(q=>({w:n(q?.w,0,2200),r:i(q?.r,0)}))}:{})})),z:Math.min(10,Math.max(1,i(x.z,3))),c:isD(x.c)?x.c:'',...(x.u==='s'?{u:'s'}:{}),...(x.lb?{lb:1}:{}),...(typeof x.k==='string'&&info(x.k)?{k:x.k}:{})};
     if(x.mu&&Array.isArray(x.mu.h)&&Array.isArray(x.mu.n)){const g=a=>a.filter(c=>typeof c==='string'&&(Object.hasOwn(MU,c)||Object.hasOwn(FO,c))).slice(0,20);ex[k].mu={h:g(x.mu.h),n:g(x.mu.n)}}
     for(const [q,ok] of [['wu',v=>v===1||v===2],['ss',v=>typeof v==='string'&&okId(v)]]){const o=Object.fromEntries(Object.entries(x[q]&&typeof x[q]==='object'?x[q]:{}).filter(([d,v])=>okId(d)&&ok(v)));if(Object.keys(o).length)ex[k][q]=o}
     if(x.del)ex[k].del=1;
