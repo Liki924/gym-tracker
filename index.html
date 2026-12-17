@@ -35,6 +35,7 @@ h1{font-size:34px;flex:none}
 <header><div class="in"><div class="top"><h1>Gym-Log</h1><button id="pick" type="button" disabled>Split</button></div><div id="tabs" role="tablist" aria-label="Trainingstage"></div></div></header>
 <style>#saf{background:#ffc81f;color:#14171c;padding:12px 0;font-size:15px;line-height:1.4}#saf b{display:block}</style>
 <div id="saf" hidden><div class="in"><b>Du bist im Browser, nicht in der App.</b>Was du hier einträgst, taucht in der App nicht auf. Tipp auf Teilen, dann „Zum Home-Bildschirm“, und trainier nur über das Symbol.</div></div>
+<div id="anh" hidden><div class="in"><b>Hol dir Gym-Log als App</b><p id="anT"></p><div><button type="button" id="anY" hidden>Jetzt installieren</button><button type="button" id="anN">Nicht jetzt</button></div></div></div>
 
 <style>
 main{padding-bottom:130px}
@@ -109,6 +110,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 #est{margin-top:4px;color:var(--soft);font-size:15px}#est summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}#est summary::-webkit-details-marker{display:none}#est summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#est[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}#estB{padding:4px 16px 14px;border-radius:14px;background:var(--key)}#estB div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#estB b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}#estB p{margin:10px 0 0;font-size:14px}#estB h4{margin:14px 0 0;font-size:15px;color:var(--ink)}
 .memo.fx{display:flex;align-items:flex-start;gap:6px;width:100%;min-height:0;padding:5px 0;text-align:start;font-weight:500;line-height:1.4}.memo.fx svg{flex:none;width:14px;height:14px;margin-top:3px;opacity:.7}.nts{justify-content:flex-start;gap:0 24px}
 .low{--or:light-dark(#b84a00,#ff9f43);margin-top:12px;padding:12px 14px 14px;border:2px solid var(--or);border-radius:12px;color:var(--or);line-height:1.35}.low b{display:block;font-size:18px}.low p{margin:6px 0 0;font-size:16px}.low div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.low button{min-height:46px;padding:4px 8px;border:2px solid var(--or);border-radius:10px;color:var(--or);font-weight:600}
+#anh{background:var(--yel);color:#14171c;padding:12px 0 14px}#anh b{display:block;font-size:18px}#anh p{margin:2px 0 0;font-size:16px;line-height:1.4}#anh div div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#anh button{min-height:46px;padding:0 16px;border:2px solid #14171c;border-radius:10px;font-weight:600}#anY{background:#14171c;color:#fff}
 .ex.ss{margin-inline:-10px;padding-inline:10px;background:light-dark(#e9effe,#17233f);border-bottom-color:light-dark(#c5d3f7,#2c3f6d)}.ex.ss1{border-radius:14px 14px 0 0;margin-top:12px}.ex.ss9{border-radius:0 0 14px 14px;border-bottom:0;margin-bottom:12px}
 .sl{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--fill)}.ex.next{box-shadow:inset 0 0 0 3px var(--ok)}.ex.next:not(.ss){margin-inline:-10px;padding-inline:10px;border-radius:14px}
 .sets .w{box-shadow:inset 0 0 0 1.5px var(--soft);font-size:14px}.sets .w.y{background:none;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
@@ -434,6 +436,16 @@ const keep=()=>{
   if(SOLO)S.ts=Math.max(Date.now(),(S.ts||0)+1);const t=JSON.stringify(S);if(SOLO)mirror(t);
   try{localStorage.setItem(KEY,t);return true}catch(e){return SOLO&&!!window.indexedDB}};
 const say=t=>{$('state').textContent=t};
+// Android: im Browser auf die App hinweisen. Chrome und App teilen sich dort den Speicher, deshalb darf man den Hinweis wegtippen
+let inst=null;
+const anK='gymlog-hinweis',anUA=/Android/i.test(navigator.userAgent),anOff=()=>{$('anh').hidden=true;try{localStorage.setItem(anK,'1')}catch(e){}};
+function android(){
+  if(!anUA||matchMedia('(display-mode: standalone)').matches)return;try{if(localStorage.getItem(anK))return}catch(e){}
+  const chr=!/; wv\)|Firefox|SamsungBrowser|FBAN|Instagram/i.test(navigator.userAgent);$('anY').hidden=!inst;
+  $('anT').textContent=!chr?'Öffne diese Seite am besten in Chrome und füg sie dort zum Startbildschirm hinzu. Was du in einem anderen Browser einträgst, taucht dort nicht auf.':inst?'Dann startest du es über ein eigenes Symbol. Was du schon eingetragen hast, bleibt.':'Tipp oben rechts auf die drei Punkte, dann auf „Zum Startbildschirm hinzufügen“ und „App installieren“. Was du schon eingetragen hast, bleibt.';$('anh').hidden=false}
+if(SOLO){addEventListener('beforeinstallprompt',e=>{if(!anUA)return;e.preventDefault();inst=e;android()});addEventListener('appinstalled',anOff)}
+$('anN').addEventListener('click',anOff);
+$('anY').addEventListener('click',async()=>{const p=inst;if(!p)return;inst=null;try{await p.prompt();const c=await p.userChoice;if(c&&c.outcome==='accepted')return anOff()}catch(e){}android()});
 const solo=()=>say('Auf diesem Handy gespeichert. '+(S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup.'));
 function touch(id){S.dirty[id]=++rev;const ok=keep();if(col){say('Speichert …');clearTimeout(timer);timer=setTimeout(flush,500)}else if(ready&&ok&&SOLO)solo();else if(ready)say(ok?'Nur auf diesem Gerät gespeichert':'Speichern geht hier gerade nicht')}
 async function flush(){
@@ -1146,7 +1158,7 @@ $('w1Y').addEventListener('click',()=>{$('dDel1').close();$('dDel2').showModal()
 $('w2Y').addEventListener('click',async()=>{
   gone=true;$('w2Y').disabled=true;
   try{const d=await openDb();if(d)await new Promise((ok,no)=>{const q=d.transaction('kv','readwrite');q.objectStore('kv').clear();q.oncomplete=ok;q.onerror=q.onabort=no})}catch(e){}
-  try{localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...LEER(),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
+  try{localStorage.removeItem(anK);localStorage.removeItem(KEY);if(await second())localStorage.setItem(KEY,JSON.stringify({...LEER(),logs:[],pz:120,tr:null,ex:{},dirty:{},tab:'a',ts:Date.now()+1e3}))}catch(e){}
   try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
   location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
@@ -1173,6 +1185,7 @@ if(SOLO)(async()=>{
   tidy();ready=true;if(had||b)keep();stale();goToday();$('pick').disabled=false;render();solo();
   try{if(sessionStorage.getItem('gymlog-weg')){sessionStorage.removeItem('gymlog-weg');toast('Alles gelöscht. Du startest bei null.',null)}}catch(e){}
   if(navigator.standalone===false)$('saf').hidden=false;
+  android();
   setTimeout(async()=>{const z=await second();if(z&&Object.keys(z.ex).length===Object.keys(S.ex).length)$('ver').textContent+=' · doppelt gesichert'},600);
   if(saved)toast('Deine Daten waren weg und wurden aus der zweiten Kopie geholt.',null);
   try{navigator.storage?.persist?.()?.catch(()=>{})}catch(e){}
