@@ -149,7 +149,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <button id="start" class="main go" type="button" hidden>Training starten</button>
 <details id="est" hidden><summary></summary><div id="estB"></div></details>
 <div id="prog" hidden><div><b class="num" id="pc"></b><span id="pd"></span></div><p class="track"><i id="pb"></i></p></div>
-<div id="exW"><div id="list"></div>
+<div id="exW"><div id="list"></div><p id="alld" class="note" hidden>Alle Übungen geschafft. Tipp unten auf „Fertig“.</p>
 <details id="dn" hidden><summary>Erledigt<span class="ct" id="dnC"></span></summary><div id="dnL"></div></details></div>
 <details id="ov" open hidden><summary>Sätze pro Muskelgruppe</summary><div id="ovB"></div></details>
 <button id="add" class="main" type="button">Übung hinzufügen</button>
@@ -520,11 +520,10 @@ function fill(el,x){
   const p=L?[...(x.h||[])].reverse().find(v=>v.d<S.tr.d):null;
   el.querySelector('.chg').textContent=L?(p?`Letztes Mal (${dTxt(p.d)}): ${setTxt(p,x)}`:''):x.c?'Zuletzt geändert: '+ago(x.c):'';
 }
-// Fertige Übungen wandern nach unten ins „Erledigt“. Die zuletzt getippte bleibt stehen, bis du mit der nächsten anfängst,
-// damit Ergebnis und Steigern-Knopf noch zu sehen sind. Ein Supersatz wandert erst, wenn alle Übungen darin fertig sind
+// Nach dem letzten Satz wandert eine Übung sofort nach unten ins „Erledigt“ (zugeklappt). Ein Supersatz erst, wenn alle Übungen darin fertig sind
 const cards=()=>[...$('list').children,...$('dnL').children];
-const fin=(e,all)=>{const m=mates(e.o,S.tab),g=m.length?all.filter(q=>m.includes(q.o)):[e];return g.every(q=>got1(q.id).length>=q.z)&&!g.some(q=>q.o===S.tr.hold)};
-let dnOpen=false,fr='';
+const fin=(e,all)=>{const m=mates(e.o,S.tab),g=m.length?all.filter(q=>m.includes(q.o)):[e];return g.every(q=>got1(q.id).length>=q.z)};
+let dnOpen=false;
 const tally=()=>{const xs=running();return {c:xs.reduce((n,e)=>n+got1(e.id).length,0),p:xs.reduce((n,e)=>n+Math.max(e.z,got1(e.id).length),0)}};
 const mins=()=>Math.max(1,Math.round(((S.tr.last||Date.now())-S.tr.start)/6e4));
 function beat(){
@@ -631,9 +630,9 @@ function render(){
   const xs=of(S.tab),load=!ready&&!had;
   $('empty').hidden=load||xs.length>0;$('emp').textContent=no?'Leg deinen Split an oder importier den Plan, den du schon hast.':Object.values(S.ex).some(x=>!x.del)?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
   const all=shown(),dn=live()?all.filter(e=>fin(e,all)):[];
-  $('list').innerHTML=all.filter(e=>!dn.includes(e)).map(e=>card(e,e.id===fr)).join('');$('dnL').innerHTML=dn.map(e=>card(e)).join('');fr='';
+  $('list').innerHTML=all.filter(e=>!dn.includes(e)).map(e=>card(e)).join('');$('dnL').innerHTML=dn.map(e=>card(e)).join('');
   const dz=dn.reduce((n,e)=>n+got1(e.id).length,0),du=new Set(dn.map(e=>e.o)).size;
-  $('dn').hidden=!dn.length;$('dn').open=dnOpen;$('dnC').textContent=`${du} ${du===1?'Übung':'Übungen'} · ${dz} ${dz===1?'Satz':'Sätze'}`;
+  $('dn').hidden=!dn.length;$('alld').hidden=!dn.length||dn.length<all.length;$('dn').open=dnOpen;$('dnC').textContent=`${du} ${du===1?'Übung':'Übungen'} · ${dz} ${dz===1?'Satz':'Sätze'}`;
   for(const el of cards())fill(el,S.ex[el.dataset.x]);
   panel();
 }
@@ -659,10 +658,6 @@ function raise(id){const x=S.ex[id],old=clone(x);x.w=Math.round((x.w+x.s)*100)/1
   const el=cards().find(e=>e.dataset.x===id);if(el)el.classList.add('up');
   toast(`Jetzt ${fmt(x.w)} ${ke(x)}${isB(x)?' extra':''}, Start bei ${cnt(x,x.r)}`,()=>{if(S.ex[id]){Object.assign(S.ex[id],{w:old.w,r:old.r,c:old.c});touch(id);render()}})}
 // Trainingsmodus
-// Neu sortieren, wenn eine andere Übung dran ist. Die angetippte Karte bleibt dabei an ihrer Stelle auf dem Bildschirm
-function hold(id,o,fresh){const t=S.tr,old=t.hold;t.hold=o;if(old===o)return redo(id,fresh);touch('plan');
-  const at=cards().find(e=>e.dataset.x===id),y=at&&at.isConnected?at.getBoundingClientRect().top:null;fr=fresh?id:'';render();
-  const el=cards().find(e=>e.dataset.x===id);if(el&&y!=null&&el.offsetParent)scrollBy(0,el.getBoundingClientRect().top-y)}
 function redo(id,fresh){const f=()=>cards().find(e=>e.dataset.x===id),el=f(),en=shown().find(e=>e.id===id);if(el&&en){el.outerHTML=card(en,fresh);fill(f(),S.ex[id])}else render();for(const c of cards())c.classList.toggle('next',!!S.tr&&S.tr.go===c.dataset.x);panel()}
 function write(id){const t=S.tr,x=S.ex[id],h=x.h||(x.h=[]),z=[...(t.base[id]||[]),...got1(id).map(v=>({w:v.w,r:v.r}))];if(h.length&&h[h.length-1].d===t.d)h.pop();if(z.length)h.push({d:t.d,...top1(z),z});if(h.length>300)h.shift()}
 // low: 1 = bleibt drauf, 2 = geht runter. Dann gilt das leichtere Gewicht auch fürs nächste Mal
@@ -680,12 +675,18 @@ function tick(id){
   const l=x.h&&x.h[x.h.length-1];if(!a.length&&l&&l.d===t.d&&l.z)t.base[id]=l.z;
   a.push({w:x.w,r:x.r,at:now});t.last=now;t.go=nextUp(en.o);t.rs=t.go?null:now;x.c=today();write(id);hideT();
   if(a.length>=en.z)settle(id);
-  touch(id);touch('plan');hold(id,en.o,true);
+  touch(id);touch('plan');
+  const xs=running();if(!fin(en,xs))redo(id,true);else{
+    // Fertig: ab ins Erledigt. Die nächste offene Übung rückt an die Stelle, wo die alte stand
+    const at=cards().find(e=>e.dataset.x===id),y=Math.max(90,at?at.getBoundingClientRect().top:90),i=xs.indexOf(xs.find(e=>e.id===id)),nx=xs.slice(i+1).find(e=>!fin(e,xs))||xs.find(e=>!fin(e,xs));render();
+    const el=nx&&[...$('list').children].find(e=>e.dataset.x===nx.id);if(el)scrollBy(0,el.getBoundingClientRect().top-y);else $('alld').scrollIntoView({block:'center'});
+    const m=mates(en.o,t.day),ns=(m.length?xs.filter(e=>m.includes(e.o)):[en]).map(e=>e.x.n);
+    toast(`${ns.join(' + ')} ${ns.length>1?'sind':'ist'} jetzt unter „Erledigt“`,()=>{if(S.tr===t&&got1(id).length>=en.z)untick(id)})}
   if(t.go){const q=cards().find(e=>e.dataset.x===t.go);if(q)q.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
-function warmUp(id,all){const t=S.tr,en=running().find(e=>e.id===id),now=Date.now();if(!en||now-lastTap<800)return;lastTap=now;t.wu=t.wu||{};t.wu[id]=all?warm(en):(t.wu[id]||0)+1;if(!all){t.last=now;t.rs=now;t.go=''}touch('plan');hold(id,en.o)}
+function warmUp(id,all){const t=S.tr,en=running().find(e=>e.id===id),now=Date.now();if(!en||now-lastTap<800)return;lastTap=now;t.wu=t.wu||{};t.wu[id]=all?warm(en):(t.wu[id]||0)+1;if(!all){t.last=now;t.rs=now;t.go=''}touch('plan');redo(id)}
 function untick(id){const t=S.tr,a=got1(id),x=S.ex[id];if(!a.length)return;const v=a.pop();x.w=v.w;x.r=v.r;if(!a.length&&t.low)delete t.low[id];write(id);hideT();lastTap=0;
-  const all=Object.values(t.sets).flat().map(q=>q.at);t.last=all.length?Math.max(...all):null;t.rs=t.last;t.go='';const en=running().find(e=>e.id===id),was=$('dnL').contains(cards().find(e=>e.dataset.x===id)||null);t.hold=en?en.o:'';touch(id);touch('plan');render();const el=cards().find(e=>e.dataset.x===id);if(was&&el&&el.parentNode===$('list'))el.scrollIntoView({block:'center'})}
+  const all=Object.values(t.sets).flat().map(q=>q.at);t.last=all.length?Math.max(...all):null;t.rs=t.last;t.go='';const was=$('dnL').contains(cards().find(e=>e.dataset.x===id)||null);touch(id);touch('plan');render();const el=cards().find(e=>e.dataset.x===id);if(was&&el&&el.parentNode===$('list'))el.scrollIntoView({block:'center'})}
 function finish(quiet){
   const t=S.tr,n=tally(),m=mins();if(!t)return;
   for(const e of running())if(got1(e.id).length){settle(e.id);for(const n of e.x.ns||[])if(n.a<t.start)delete n.o;touch(e.id)}
@@ -697,7 +698,7 @@ function ask(t){$('aT').textContent='Training gespeichert';$('aM').textContent=t
 function stale(){if(S.tr&&Date.now()-(S.tr.last||S.tr.start)>144e5)finish(true)}
 $('start').addEventListener('click',()=>{
   if(S.tr){const p=S.splits.find(q=>q.days.some(d=>d.id===S.tr.day));if(p){if(p.id!==S.act){S.act=p.id;touch('plan')}S.tab=S.tr.day;keep();render()}else finish();return}
-  S.tr={day:S.tab,n:days().find(d=>d.id===S.tab).n,d:today(),start:Date.now(),last:null,rs:null,go:'',sets:{},base:{},sub:{},wu:{}};touch('plan');hideT();render()});
+  S.tr={day:S.tab,n:days().find(d=>d.id===S.tab).n,d:today(),start:Date.now(),last:null,rs:null,go:'',sets:{},base:{},sub:{},wu:{}};dnOpen=false;touch('plan');hideT();render()});
 $('pz').innerHTML=[[0,'aus'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[240,'4:00'],[300,'5:00']].map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('pz').addEventListener('change',()=>{S.pz=+$('pz').value;touch('plan');plan1();beat()});
 $('end').addEventListener('click',()=>{const n=tally();$('eM').textContent=n.c?`${n.c} von ${n.p} Sätzen in ${mins()} min.`:'Noch kein Satz abgehakt. Es wird nichts gespeichert.';$('dEnd').showModal();document.activeElement.blur()});
