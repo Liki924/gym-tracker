@@ -149,7 +149,8 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <button id="start" class="main go" type="button" hidden>Training starten</button>
 <details id="est" hidden><summary></summary><div id="estB"></div></details>
 <div id="prog" hidden><div><b class="num" id="pc"></b><span id="pd"></span></div><p class="track"><i id="pb"></i></p></div>
-<div id="list"></div>
+<div id="exW"><div id="list"></div>
+<details id="dn" hidden><summary>Erledigt<span class="ct" id="dnC"></span></summary><div id="dnL"></div></details></div>
 <details id="ov" open hidden><summary>Sätze pro Muskelgruppe</summary><div id="ovB"></div></details>
 <button id="add" class="main" type="button">Übung hinzufügen</button>
 <div class="row" id="impR" hidden><button type="button" id="imp2">Eigenen Plan importieren</button></div>
@@ -185,7 +186,7 @@ select{-webkit-appearance:none;appearance:none;height:48px;padding-right:32px;te
 .sub{margin:24px 0 0;font-size:17px}.sub+p,.note{color:var(--soft);font-size:15px;margin:2px 0 0}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;min-height:58px;padding:9px 14px;margin-top:8px;border-radius:12px;background:var(--key)}
 .opt b{display:block;font-weight:600}.opt small{display:block;font-size:14px;color:var(--soft)}
-.cat{margin-top:10px;border-radius:14px;background:var(--key)}.cat summary,#ov summary,#mD summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600;font-size:17px;-webkit-tap-highlight-color:transparent}
+.cat{margin-top:10px;border-radius:14px;background:var(--key)}.cat summary,#ov summary,#mD summary,#dn summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600;font-size:17px;-webkit-tap-highlight-color:transparent}
 summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .cat>summary{min-height:60px;font:700 21px/1.15 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:var(--soft);white-space:nowrap}
@@ -200,7 +201,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 .it small,.vars small{grid-column:1;display:block;margin-top:3px;font-size:14px;font-weight:500;line-height:1.35;color:var(--soft)}.it small i,.vars small i{font-style:normal;font-weight:600;color:var(--fill)}
 .it:disabled b{color:var(--soft)}.it:disabled .pl{background:var(--ok)}.it:disabled small{color:light-dark(#1c8447,#5fce8c)}
 .vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;padding:0 12px 12px}.vars button{border:1.5px solid var(--fill);border-radius:10px;padding:10px 11px;text-align:start;font-weight:600;font-size:16px;align-content:start}.vars button:disabled{border-color:var(--line);color:var(--soft)}
-#ov{margin-top:20px;border-radius:12px;background:var(--key)}#ovB{padding:0 16px 14px}
+#ov{margin-top:20px;border-radius:12px;background:var(--key)}#dn{margin-top:16px;border-radius:12px;background:var(--key)}#dnL{padding:0 14px}#dn #dnL .nr h2{font-size:22px}#dnL .ex:last-child{border-bottom:0}#ovB{padding:0 16px 14px}
 .mr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(72px,auto);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.mr b{text-align:end;font-variant-numeric:tabular-nums}.mr em{font-style:normal;font-weight:500;color:var(--soft)}.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 10px}.seg button{background:var(--bg);border-radius:10px;font-weight:600;font-size:15px}#ovB .row button{background:var(--bg)}#ovB .note{margin:8px 0}.mr.hd{grid-template-columns:0 0 1fr;text-align:end;border:0;font-size:13px;color:var(--soft)}
 .mb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--bg)}.mb i{background:var(--fill)}.mb i+i{opacity:.38}
 .mus{margin:0;font-size:15px;overflow-wrap:anywhere}
@@ -519,6 +520,11 @@ function fill(el,x){
   const p=L?[...(x.h||[])].reverse().find(v=>v.d<S.tr.d):null;
   el.querySelector('.chg').textContent=L?(p?`Letztes Mal (${dTxt(p.d)}): ${setTxt(p,x)}`:''):x.c?'Zuletzt geändert: '+ago(x.c):'';
 }
+// Fertige Übungen wandern nach unten ins „Erledigt“. Die zuletzt getippte bleibt stehen, bis du mit der nächsten anfängst,
+// damit Ergebnis und Steigern-Knopf noch zu sehen sind. Ein Supersatz wandert erst, wenn alle Übungen darin fertig sind
+const cards=()=>[...$('list').children,...$('dnL').children];
+const fin=(e,all)=>{const m=mates(e.o,S.tab),g=m.length?all.filter(q=>m.includes(q.o)):[e];return g.every(q=>got1(q.id).length>=q.z)&&!g.some(q=>q.o===S.tr.hold)};
+let dnOpen=false,fr='';
 const tally=()=>{const xs=running();return {c:xs.reduce((n,e)=>n+got1(e.id).length,0),p:xs.reduce((n,e)=>n+Math.max(e.z,got1(e.id).length),0)}};
 const mins=()=>Math.max(1,Math.round(((S.tr.last||Date.now())-S.tr.start)/6e4));
 function beat(){
@@ -541,6 +547,7 @@ function over(){
     (wk?'<div class="row"><button type="button" data-z="e">Wochentage ändern</button></div>':'')+
     (no.size?`<p class="note">Nicht erkannt: ${esc([...no].join(', '))}. Unter „Bearbeiten“ kannst du die Muskelgruppen auswählen.</p>`:'');
 }
+$('dn').addEventListener('toggle',()=>{dnOpen=$('dn').open});
 $('ovB').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='e')return openSplit(split().id);S.ov=b.dataset.z;keep();over()});
 // Geschätzte Dauer in Sekunden: pro Rep und Satz, dazu feste Zeiten für Aufladen, Durchschnaufen und Gerät finden
 const ZT={rep:4,satz:15,laden:60,finden:60,wechsel:20,wPause:60};
@@ -623,8 +630,11 @@ function render(){
   $('tabs').innerHTML=no?'':days().map(d=>`<button type="button" role="tab" data-d="${esc(d.id)}" aria-selected="${d.id===S.tab}">${esc(d.n)}${d.w&&d.w.length?`<small>${wTxt(d.w)}</small>`:''}</button>`).join('');
   const xs=of(S.tab),load=!ready&&!had;
   $('empty').hidden=load||xs.length>0;$('emp').textContent=no?'Leg deinen Split an oder importier den Plan, den du schon hast.':Object.values(S.ex).some(x=>!x.del)?'Hol dir unten deine bisherigen Übungen mit aktuellem Gewicht rein oder leg neue an.':'Leg eine an, trag dein Gewicht ein, fertig. Ab dann nur noch tippen.';$('add').hidden=load;$('lk').hidden=!ready;$('wipe').hidden=!ready||!SOLO;
-  $('list').innerHTML=shown().map(e=>card(e)).join('');
-  for(const el of $('list').children)fill(el,S.ex[el.dataset.x]);
+  const all=shown(),dn=live()?all.filter(e=>fin(e,all)):[];
+  $('list').innerHTML=all.filter(e=>!dn.includes(e)).map(e=>card(e,e.id===fr)).join('');$('dnL').innerHTML=dn.map(e=>card(e)).join('');fr='';
+  const dz=dn.reduce((n,e)=>n+got1(e.id).length,0),du=new Set(dn.map(e=>e.o)).size;
+  $('dn').hidden=!dn.length;$('dn').open=dnOpen;$('dnC').textContent=`${du} ${du===1?'Übung':'Übungen'} · ${dz} ${dz===1?'Satz':'Sätze'}`;
+  for(const el of cards())fill(el,S.ex[el.dataset.x]);
   panel();
 }
 function log(x,w,r){const d=today(),h=x.h||(x.h=[]),l=h[h.length-1];x.c=d;if(l&&l.d===d){if(l.z)return;h.pop()}h.push({d,w,r});if(h.length>300)h.shift()}
@@ -646,10 +656,14 @@ function press(id,k,el){
   touch(id);panel();
 }
 function raise(id){const x=S.ex[id],old=clone(x);x.w=Math.round((x.w+x.s)*100)/100;x.r=x.l;x.c=today();touch(id);redo(id);
-  const el=[...$('list').children].find(e=>e.dataset.x===id);if(el)el.classList.add('up');
+  const el=cards().find(e=>e.dataset.x===id);if(el)el.classList.add('up');
   toast(`Jetzt ${fmt(x.w)} ${ke(x)}${isB(x)?' extra':''}, Start bei ${cnt(x,x.r)}`,()=>{if(S.ex[id]){Object.assign(S.ex[id],{w:old.w,r:old.r,c:old.c});touch(id);render()}})}
 // Trainingsmodus
-function redo(id,fresh){const f=()=>[...$('list').children].find(e=>e.dataset.x===id),el=f(),en=shown().find(e=>e.id===id);if(el&&en){el.outerHTML=card(en,fresh);fill(f(),S.ex[id])}else render();for(const c of $('list').children)c.classList.toggle('next',!!S.tr&&S.tr.go===c.dataset.x);panel()}
+// Neu sortieren, wenn eine andere Übung dran ist. Die angetippte Karte bleibt dabei an ihrer Stelle auf dem Bildschirm
+function hold(id,o,fresh){const t=S.tr,old=t.hold;t.hold=o;if(old===o)return redo(id,fresh);touch('plan');
+  const at=cards().find(e=>e.dataset.x===id),y=at&&at.isConnected?at.getBoundingClientRect().top:null;fr=fresh?id:'';render();
+  const el=cards().find(e=>e.dataset.x===id);if(el&&y!=null&&el.offsetParent)scrollBy(0,el.getBoundingClientRect().top-y)}
+function redo(id,fresh){const f=()=>cards().find(e=>e.dataset.x===id),el=f(),en=shown().find(e=>e.id===id);if(el&&en){el.outerHTML=card(en,fresh);fill(f(),S.ex[id])}else render();for(const c of cards())c.classList.toggle('next',!!S.tr&&S.tr.go===c.dataset.x);panel()}
 function write(id){const t=S.tr,x=S.ex[id],h=x.h||(x.h=[]),z=[...(t.base[id]||[]),...got1(id).map(v=>({w:v.w,r:v.r}))];if(h.length&&h[h.length-1].d===t.d)h.pop();if(z.length)h.push({d:t.d,...top1(z),z});if(h.length>300)h.shift()}
 // low: 1 = bleibt drauf, 2 = geht runter. Dann gilt das leichtere Gewicht auch fürs nächste Mal
 function low(id,v){const t=S.tr,x=S.ex[id];if(!t)return;const o={w:x.w,r:x.r},set=n=>{t.low={...t.low};if(n)t.low[id]=n;else delete t.low[id];touch('plan')};set(v);
@@ -666,12 +680,12 @@ function tick(id){
   const l=x.h&&x.h[x.h.length-1];if(!a.length&&l&&l.d===t.d&&l.z)t.base[id]=l.z;
   a.push({w:x.w,r:x.r,at:now});t.last=now;t.go=nextUp(en.o);t.rs=t.go?null:now;x.c=today();write(id);hideT();
   if(a.length>=en.z)settle(id);
-  touch(id);touch('plan');redo(id,true);
-  if(t.go){const q=[...$('list').children].find(e=>e.dataset.x===t.go);if(q)q.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  touch(id);touch('plan');hold(id,en.o,true);
+  if(t.go){const q=cards().find(e=>e.dataset.x===t.go);if(q)q.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
-function warmUp(id,all){const t=S.tr,en=running().find(e=>e.id===id),now=Date.now();if(!en||now-lastTap<800)return;lastTap=now;t.wu=t.wu||{};t.wu[id]=all?warm(en):(t.wu[id]||0)+1;if(!all){t.last=now;t.rs=now;t.go=''}touch('plan');redo(id)}
+function warmUp(id,all){const t=S.tr,en=running().find(e=>e.id===id),now=Date.now();if(!en||now-lastTap<800)return;lastTap=now;t.wu=t.wu||{};t.wu[id]=all?warm(en):(t.wu[id]||0)+1;if(!all){t.last=now;t.rs=now;t.go=''}touch('plan');hold(id,en.o)}
 function untick(id){const t=S.tr,a=got1(id),x=S.ex[id];if(!a.length)return;const v=a.pop();x.w=v.w;x.r=v.r;if(!a.length&&t.low)delete t.low[id];write(id);hideT();lastTap=0;
-  const all=Object.values(t.sets).flat().map(q=>q.at);t.last=all.length?Math.max(...all):null;t.rs=t.last;t.go='';touch(id);touch('plan');redo(id)}
+  const all=Object.values(t.sets).flat().map(q=>q.at);t.last=all.length?Math.max(...all):null;t.rs=t.last;t.go='';const en=running().find(e=>e.id===id),was=$('dnL').contains(cards().find(e=>e.dataset.x===id)||null);t.hold=en?en.o:'';touch(id);touch('plan');render();const el=cards().find(e=>e.dataset.x===id);if(was&&el&&el.parentNode===$('list'))el.scrollIntoView({block:'center'})}
 function finish(quiet){
   const t=S.tr,n=tally(),m=mins();if(!t)return;
   for(const e of running())if(got1(e.id).length){settle(e.id);for(const n of e.x.ns||[])if(n.a<t.start)delete n.o;touch(e.id)}
@@ -694,7 +708,7 @@ $('lg').addEventListener('click',()=>{
   $('ll').innerHTML=ds.length?ds.map(d=>`<section class="day"><h3>${esc(dTxt(d))}</h3>${S.logs.filter(l=>l.d===d).map(l=>`<small>${esc(l.n)}: ${+l.c} von ${+l.p} Sätzen, ${+l.m} min</small>`).join('')}${by[d].map(([n,v,x])=>`<div><span>${esc(n)}${!v||v.z?'':'<small>geändert, ohne Trainingsmodus</small>'}</span><b>${v?esc(setTxt(v,x)):''}</b></div>${(x.ns||[]).filter(q=>q.d===d).map(q=>`<p class="nl">Notiz: ${esc(q.t)}</p>`).join('')}`).join('')}</section>`).join(''):'<p class="note">Noch leer. Hier steht ab jetzt jeder Tag, an dem du trainierst oder was änderst.</p>';
   $('dLog').showModal();$('dLog').scrollTop=0;document.activeElement.blur()});
 $('lNo').addEventListener('click',()=>$('dLog').close());
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='fix'?openNt(id,1):k==='stay'?low(id,1):k==='down'?low(id,2):k==='alt'?openAlt(el.dataset.s):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
+$('exW').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='fix'?openNt(id,1):k==='stay'?low(id,1):k==='down'?low(id,2):k==='alt'?openAlt(el.dataset.s):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.tab=b.dataset.d;keep();render()}});
 $('undo').addEventListener('click',()=>{const f=undoFn;hideT();if(f)f()});
 
@@ -841,17 +855,17 @@ function drop(ok){
   const g=dg;if(!g)return;dg=null;clearTimeout(g.w);cancelAnimationFrame(g.raf);document.removeEventListener('touchmove',still);$('sort').hidden=true;$('srt').innerHTML='';
   if(!g.on){if(ok)toast('Halte die drei Striche gedrückt und zieh die Übung.',null);return}
   if(!ok||g.ids.join()===g.was.join())return;
-  put(g.d,g.ids);render();const el=[...$('list').children].find(e=>e.dataset.s===g.id);
+  put(g.d,g.ids);render();const el=cards().find(e=>e.dataset.s===g.id);
   if(el){scrollBy(0,el.getBoundingClientRect().top-Math.max(90,Math.min(g.y-40,innerHeight*.45)));el.classList.add('mv')}
   toast('Reihenfolge geändert.',()=>{put(g.d,g.was);render()})}
-$('list').addEventListener('pointerdown',e=>{
+$('exW').addEventListener('pointerdown',e=>{
   const b=e.target.closest('.grip');if(!b||dg||e.button>0)return;const d=S.tab,bl=blk(d),id=b.closest('.ex').dataset.s;
   dg={id,d,pid:e.pointerId,y0:e.clientY,y:e.clientY,was:bl.flat(),os:orders(bl,id),w:setTimeout(lift,130)};
   try{b.setPointerCapture(e.pointerId)}catch(x){}document.addEventListener('touchmove',still,{passive:false});
   const my=f=>v=>{if(dg&&v.pointerId===dg.pid)f(v)};
   b.onpointermove=my(v=>{dg.y=v.clientY;if(Math.abs(dg.y-dg.y0)>5){dg.far=true;lift()}if(dg.on)drag()});b.onpointerup=my(()=>drop(true));b.onpointercancel=my(()=>drop(false));b.onlostpointercapture=my(()=>drop(false))});
-$('list').addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
-$('list').addEventListener('keydown',e=>{const b=e.target.closest('.grip'),by=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!b||!by)return;e.preventDefault();cur=b.closest('.ex').dataset.s;const id=cur;move(by);[...$('list').children].find(q=>q.dataset.s===id)?.querySelector('.grip')?.focus()});
+$('exW').addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
+$('exW').addEventListener('keydown',e=>{const b=e.target.closest('.grip'),by=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!b||!by)return;e.preventDefault();cur=b.closest('.ex').dataset.s;const id=cur;move(by);cards().find(q=>q.dataset.s===id)?.querySelector('.grip')?.focus()});
 
 
 // Ersatzübungen: i: = schon angelegt, k: = aus dem Katalog
@@ -873,7 +887,7 @@ function openAlt(o){
   $('alL').innerHTML=(st.length?`<h3 class="sub">Von dir hinterlegt</h3><div class="exs fl">${A(st.map(i=>[i,S.ex[i]])).join('')}</div>`:'')+(same.length?`<h3 class="sub">Gleicher Muskel</h3><div class="exs fl">${same.join('')}</div>`:'')+(rest.length?`<details class="cat"${same.length+st.length?'':' open'}><summary>Andere Übungen<span class="ct">${rest.length} Übungen</span></summary><div class="exs">${rest.join('')}</div></details>`:'');
   $('dAlt').showModal();$('dAlt').scrollTop=0;document.activeElement.blur()}
 $('alL').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;$('dAlt').close();
-  if(!alO){fa.push(t);showAl();return}const id=own(t),q=S.tr;if(!q)return;q.sub=q.sub||{};q.sub[alO]=id;q.go='';touch('plan');render();const el=[...$('list').children].find(c=>c.dataset.x===id);if(el)el.scrollIntoView({block:'center'})});
+  if(!alO){fa.push(t);showAl();return}const id=own(t),q=S.tr;if(!q)return;q.sub=q.sub||{};q.sub[alO]=id;q.go='';touch('plan');render();const el=cards().find(c=>c.dataset.x===id);if(el)el.scrollIntoView({block:'center'})});
 function noAlt(o){const t=S.tr;if(t&&t.sub){delete t.sub[o];touch('plan');render()}}
 $('alAdd').addEventListener('click',()=>openAlt());$('alNo').addEventListener('click',()=>$('dAlt').close());
 
