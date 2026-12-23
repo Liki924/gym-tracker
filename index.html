@@ -47,7 +47,7 @@ main{padding-bottom:130px}
 .step{align-content:end;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .val{grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap}
 .step button.val,.step button.val:active{background:none;color:inherit;min-height:0;padding:0;font-size:16px;font-weight:500;border-radius:8px}
-.memo{margin:0;color:var(--soft);font-size:15px;overflow-wrap:anywhere}.alq{margin-top:14px}.alq p{margin:0 0 8px;color:var(--soft);font-size:15px}.alb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.alb button[data-k=sub]{display:grid;min-height:46px;padding:8px 14px;border-radius:12px;background:var(--key);font-weight:600;text-align:start;line-height:1.25}.alb small{color:var(--soft);font-weight:500;font-size:13px}
+.memo{margin:0;color:var(--soft);font-size:15px;overflow-wrap:anywhere}#bOld{margin-top:14px}#bOld summary{display:inline-block;padding:8px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}#bOld summary::-webkit-details-marker{display:none}#bOld summary::after{display:none}#bOld[open] summary{margin-bottom:6px}.alq{margin-top:14px}.alq p{margin:0 0 8px;color:var(--soft);font-size:15px}.alb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.alb button[data-k=sub]{display:grid;min-height:46px;padding:8px 14px;border-radius:12px;background:var(--key);font-weight:600;text-align:start;line-height:1.25}.alb small{color:var(--soft);font-weight:500;font-size:13px}
 .val .num{font-size:60px;font-variant-numeric:tabular-nums}
 .val small{font-size:16px;color:var(--soft)}
 .step button{background:var(--key);border-radius:10px;min-height:56px;font-size:30px;line-height:1;font-weight:600}
@@ -158,7 +158,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button></div>
-<p id="ver">Version 8.3</p>
+<p id="ver">Version 8.4</p>
 <button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </div>
 </main>
@@ -296,7 +296,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <div class="row"><button type="button" id="pNo">Schließen</button></div></div></dialog>
 
 <dialog id="dAsk" aria-labelledby="aT"><div class="sh big"><h2 id="aT">Training gespeichert</h2><p id="aM" role="status"></p>
-<div id="aQ"><button class="main" id="aYes" type="button">Ja, Backup kopieren</button><div class="row"><button type="button" id="aNo">Nein</button></div></div>
+<div id="aQ"><button class="main" id="aYes" type="button">Ja, Backup sichern</button><div class="row"><button type="button" id="aNo">Nein</button></div></div>
 <button class="main" id="aOk" type="button" hidden>Fertig</button></div></dialog>
 
 <dialog id="dDel1" aria-labelledby="w1"><div class="sh big"><h2 id="w1">Bist du dir sicher?</h2><p>Alles geht verloren. Du müsstest von null anfangen.</p>
@@ -311,15 +311,19 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <dialog id="dLog" aria-labelledby="lT"><div class="sh"><h2 id="lT">Trainingslog</h2><div id="ll"></div><div class="row"><button type="button" id="lNo">Schließen</button></div></div></dialog>
 
 <dialog id="dBk" aria-labelledby="bT"><div class="sh"><h2 id="bT">Backup</h2>
-<p class="note">Enthält alle Übungen, Gewichte, Splits, das Trainingslog, dein Körpergewicht und dein Protein-Ziel. Oben steht alles zum Lesen, unten ein Code-Block, den nur die App braucht.</p>
-<button class="main" id="bCopy" type="button">Backup kopieren</button>
-<div class="row"><button type="button" id="bFile" hidden>Als Datei sichern</button></div>
+<p class="note">Eine Datei mit allen Übungen, Gewichten, Splits, dem Trainingslog, deinem Körpergewicht und deinem Protein-Ziel. Oben steht alles zum Lesen, unten ein Code-Block, den nur die App braucht.</p>
+<button class="main" id="bSave" type="button">Backup sichern</button>
+<p class="note" id="bHow"></p>
+<div class="row" id="bAgain" hidden><button type="button" id="bWhere">Anderen Speicherort wählen</button></div>
 <p class="note" id="bMsg" role="status"></p>
-<h3 class="sub"><label for="bIn" style="all:unset">Backup laden</label></h3><p>Den ganzen Text hier einfügen. Das ersetzt alles, was gerade drin ist.</p>
-<textarea id="bIn" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<h3 class="sub">Backup laden</h3><p>Das ersetzt alles, was gerade drin ist. Rückgängig geht danach noch kurz.</p>
+<div class="row"><button type="button" id="bPick">Backup-Datei öffnen</button></div>
+<input type="file" id="bF" accept=".txt,.json,text/plain,application/json" aria-label="Backup-Datei" hidden>
 <p class="err" id="bE" role="alert" hidden></p>
-<div class="row"><button type="button" id="bPick">Datei auswählen</button><button type="button" id="bLoad">Laden</button></div>
-<input type="file" id="bF" accept=".json,.txt,application/json,text/plain" aria-label="Backup-Datei" hidden>
+<details id="bOld"><summary>Alten Backup-Text einfügen</summary>
+<p><label for="bIn">Für Backups, die du früher als Text kopiert hast. Den ganzen Text hier einfügen.</label></p>
+<textarea id="bIn" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button type="button" id="bLoad">Laden</button></div></details>
 <div class="row"><button type="button" id="bNo">Schließen</button></div></div></dialog>
 
 <dialog id="dDay" aria-labelledby="dT"><div class="sh"><h2 id="dT">Split bearbeiten</h2>
@@ -1162,7 +1166,7 @@ function lesbar(){
   for(const d of ds.slice(0,10))o.push('',ganz(d)+S.logs.filter(l=>l.d===d).map(l=>`, ${l.n}: ${l.c} von ${l.p} Sätzen in ${Math.round(l.m)} min`).join(''),...by[d]);
   return o.join('\n')}
 // Wer das Backup-Format ändert: parse() muss alle alten Formate weiter lesen, siehe Hinweis dort
-const dump=()=>`${lesbar()}\n\n----------\nAb hier liest die App. Bitte nichts ändern. Zum Laden den ganzen Text kopieren.\nGYMLOG-BACKUP:${b64(raw())}:ENDE`;
+const dump=()=>`${lesbar()}\n\n----------\nAb hier liest die App. Bitte nichts ändern. Zum Laden in Gym-Log ganz unten auf „Backup“ und dann auf „Backup-Datei öffnen“ tippen.\nGYMLOG-BACKUP:${b64(raw())}:ENDE`;
 const okId=k=>/^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/.test(k)&&k!=='plan'&&k!=='constructor';
 const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d);
 // ACHTUNG, WICHTIG FÜR SPÄTERE ÄNDERUNGEN: Alte Backup-Formate NIEMALS entfernen.
@@ -1171,6 +1175,7 @@ const isD=d=>/^\d{4}-\d\d-\d\d$/.test(d);
 // Bisherige Formate:
 //   v1 bis v6 als reiner JSON-Text {"app":"gymlog","v":…}, bis Version 8.1
 //   GYMLOG-BACKUP:<Base64 vom selben JSON>:ENDE unter lesbarem Text, ab Version 8.2
+//   ab Version 8.4 dasselbe als Datei gym-log-backup.txt (Inhalt gleich, nur gespeichert statt kopiert)
 function parse(t){
   const bl=/GYMLOG-BACKUP:([A-Za-z0-9+\/=\s]+):ENDE/.exec(t);if(bl)try{t=un64(bl[1].replace(/\s+/g,''))}catch(e){return null}
   let j;try{j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return null}
@@ -1194,14 +1199,39 @@ function parse(t){
 const snap1=()=>clone({splits:S.splits,act:S.act,logs:S.logs,bw:S.bw,pr:S.pr||null,pz:S.pz,tr:S.tr,ex:S.ex});
 function swap(q){for(const k in upR)delete upR[k];const ids=new Set([...Object.keys(S.ex),...Object.keys(q.ex)]);S.splits=q.splits;S.act=q.act;S.ex=q.ex;S.logs=q.logs;S.bw=q.bw||[];S.pr=q.pr||null;S.pz=q.pz;S.tr=q.tr;for(const id of ids)touch(id);touch('plan');goToday();render()}
 const done=t=>{S.bk=today();keep();$('bMsg').textContent=t;if(SOLO)solo()};
-const asFile=()=>new File([dump()],'gym-log-backup-'+today()+'.txt',{type:'text/plain'});
-$('bk').addEventListener('click',()=>{$('bIn').value='';$('bE').hidden=true;$('bMsg').textContent=S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup gemacht.';
-  let f=false;try{f=SOLO&&!!navigator.canShare&&navigator.canShare({files:[asFile()]})}catch(e){}$('bFile').hidden=!f;$('dBk').showModal();$('dBk').scrollTop=0;document.activeElement.blur()});
-$('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());done('Kopiert. Füg es jetzt z. B. in deine Notizen ein.')}catch(e){$('bIn').value=dump();$('bIn').focus();$('bIn').select();$('bMsg').textContent='Automatisch kopieren ging nicht. Der Text steht unten markiert, kopier ihn von Hand.'}});
-$('bFile').addEventListener('click',async()=>{try{await navigator.share({files:[asFile()]});done('Backup gesichert.')}catch(e){if(e.name!=='AbortError')$('bMsg').textContent='Das ging nicht. Nimm „Backup kopieren“.'}});
-$('aYes').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(dump());done('');$('aT').textContent='Kopiert';$('aM').textContent='In die Zwischenablage kopiert. Du kannst es jetzt in deinen Notizen einfügen.';$('aQ').hidden=true;$('aOk').hidden=false}
-  catch(e){$('dAsk').close();$('bk').click();$('bCopy').click()}});
+// Backup als Datei. Immer derselbe Name, damit es am selben Platz landet
+const BKN='gym-log-backup.txt',asFile=()=>new File([dump()],BKN,{type:'text/plain'});
+// Wo es geht (Chrome auf Android und am Computer), merkt sich die App die Datei und überschreibt sie beim nächsten Mal.
+// Auf dem iPhone gibt es das nicht (Apple erlaubt es Websites nicht), dort geht das Teilen-Menü mit „In Dateien sichern“ auf
+const canPick=()=>'showSaveFilePicker' in window&&window.isSecureContext,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const canShareF=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[asFile()]})}catch(e){return false}};
+async function fhGet(){try{const d=await openDb();if(!d)return null;return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get('datei');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function fhSet(h){try{const d=await openDb();if(!d)return;const s=d.transaction('kv','readwrite').objectStore('kv');h?s.put(h,'datei'):s.delete('datei')}catch(e){}}
+async function toFile(h){if((await h.queryPermission({mode:'readwrite'}))!=='granted'&&(await h.requestPermission({mode:'readwrite'}))!=='granted')throw new Error('nein');const w=await h.createWritable();await w.write(dump());await w.close()}
+// Ergebnis: 'neu', 'über', 'geteilt', 'geladen', 'kopiert', '' (abgebrochen) oder 'zeigen' (Text steht im Feld)
+async function saveBk(neu){
+  if(canPick()){let h=neu?null:await fhGet();
+    if(h)try{await toFile(h);return 'über'}catch(e){if(e.name==='AbortError')return '';h=null}
+    try{h=await showSaveFilePicker({suggestedName:BKN,types:[{description:'Gym-Log Backup',accept:{'text/plain':['.txt']}}]});await toFile(h);await fhSet(h);return 'neu'}
+    catch(e){if(e.name==='AbortError')return ''}}
+  if(canShareF())try{await navigator.share({files:[asFile()]});return 'geteilt'}catch(e){if(e.name==='AbortError')return ''}
+  // Download nicht in der Home-Bildschirm-App auf dem iPhone (hängt sich dort auf) und nicht eingebettet in einer anderen Seite
+  if(!(ios&&navigator.standalone)&&window.top===window)try{const u=URL.createObjectURL(asFile()),a=document.createElement('a');a.href=u;a.download=BKN;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);return 'geladen'}catch(e){}
+  try{await navigator.clipboard.writeText(dump());return 'kopiert'}catch(e){}
+  return 'zeigen'}
+const bkTxt={neu:`Gesichert als „${BKN}“. Ab jetzt überschreibt „Backup sichern“ genau diese Datei.`,'über':`Gesichert. „${BKN}“ ist jetzt auf dem neuen Stand.`,geteilt:'Gesichert.',geladen:`Gesichert als „${BKN}“ in deinen Downloads.`,kopiert:'Hier ging keine Datei, deshalb ist das Backup kopiert. Füg es z. B. in deine Notizen ein.'};
+async function bkHow(){const h=canPick()?await fhGet():null;$('bAgain').hidden=!h;
+  $('bHow').textContent=h?`Überschreibt „${h.name}“, die du beim letzten Mal gewählt hast.`:canPick()?'Beim ersten Mal wählst du, wo die Datei hin soll. Danach wird sie jedes Mal überschrieben.':canShareF()?(ios?'Tipp im Teilen-Menü auf „In Dateien sichern“ und nimm jedes Mal denselben Ordner, dann liegt dein Backup immer am selben Platz.':'Wähl im Teilen-Menü, wo das Backup hin soll.'):''}
+async function bkGo(neu){const b=$('bSave');b.disabled=true;try{const r=await saveBk(neu);
+  if(r==='zeigen'){$('bOld').open=true;$('bIn').value=dump();$('bIn').focus();$('bIn').select();$('bMsg').textContent='Hier ging weder Datei noch Kopieren. Der Text ist unten markiert, kopier ihn selbst.';return r}
+  if(r)done(bkTxt[r]);bkHow();return r}finally{b.disabled=false}}
+$('bk').addEventListener('click',()=>{$('bIn').value='';$('bE').hidden=true;$('bOld').open=false;$('bMsg').textContent=S.bk?'Letztes Backup: '+S.bk.split('-').reverse().join('.'):'Noch kein Backup gemacht.';
+  bkHow();$('dBk').showModal();$('dBk').scrollTop=0;document.activeElement.blur()});
+$('bSave').addEventListener('click',()=>bkGo());
+$('bWhere').addEventListener('click',()=>bkGo(true));
+$('aYes').addEventListener('click',async()=>{const r=await bkGo();
+  if(r==='zeigen'){$('dAsk').close();$('bk').click();$('bOld').open=true;$('bIn').value=dump();$('bIn').select();return}
+  if(!r)return;$('aT').textContent='Gesichert';$('aM').textContent=bkTxt[r];$('aQ').hidden=true;$('aOk').hidden=false});
 for(const i of ['aNo','aOk'])$(i).addEventListener('click',()=>$('dAsk').close());
 // Alles löschen: zwei Nachfragen, beim zweiten Mal liegen die Knöpfe andersherum, damit kein Doppeltipp durchrutscht
 $('wipe').addEventListener('click',()=>{$('dDel1').showModal();document.activeElement.blur()});
@@ -1214,9 +1244,12 @@ $('w2Y').addEventListener('click',async()=>{
   try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
   location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
-$('bF').addEventListener('change',async()=>{const f=$('bF').files[0];if(f)$('bIn').value=await f.text();$('bF').value=''});
-$('bLoad').addEventListener('click',()=>{const q=parse($('bIn').value);$('bE').textContent='Das ist kein vollständiges Backup aus dieser App. Kopier den ganzen Text.';$('bE').hidden=!!q;if(!q)return;
-  const old=snap1();$('dBk').close();swap(q);const c=Object.keys(q.ex).length;toast(`Backup geladen: ${c} ${c===1?'Übung':'Übungen'}.`,()=>swap(old))});
+// Laden: Datei auswählen und direkt einlesen. Alte, als Text kopierte Backups gehen weiter über das Textfeld
+const bkLoad=(txt,err)=>{const q=parse(txt);$('bE').textContent=err;$('bE').hidden=!!q;if(!q)return;
+  const old=snap1();$('dBk').close();swap(q);const c=Object.keys(q.ex).length;toast(`Backup geladen: ${c} ${c===1?'Übung':'Übungen'}.`,()=>swap(old))};
+$('bF').addEventListener('change',async()=>{const f=$('bF').files[0];$('bF').value='';if(!f)return;let s='';try{s=await f.text()}catch(e){}
+  bkLoad(s,'Diese Datei ist kein vollständiges Backup aus Gym-Log. Nimm die Datei, die „Backup sichern“ angelegt hat.')});
+$('bLoad').addEventListener('click',()=>bkLoad($('bIn').value,'Das ist kein vollständiges Backup aus dieser App. Kopier den ganzen Text.'));
 $('bNo').addEventListener('click',()=>$('dBk').close());
 
 function open(t){if(!ready){ready=true;stale();goToday();render()}$('pick').disabled=false;if(t)say(t)}
