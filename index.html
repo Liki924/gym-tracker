@@ -312,7 +312,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 
 <dialog id="dSet" aria-labelledby="sT"><div class="sh"><h2 id="sT">Einstellungen</h2>
 <button type="button" class="sw" id="sEgo" role="switch" aria-checked="true"><span>Ego-Warner</span><i></i></button>
-<p class="note">Meldet sich im Training, wenn du nach einer Steigerung im ersten Satz unter deinem Minimum bleibst, und fragt, ob du ein Gewicht runtergehen willst. Hast du das Gewicht schon mal geschafft, bleibt er still.</p>
+<p class="note">Meldet sich im Training, wenn ein Satz unter dem Minimum deiner Rep-Range liegt, und fragt, ob du ein Gewicht runtergehen willst. Liegst du in der Range, bleibt er still.</p>
 <div class="row"><button type="button" id="sNo">Schließen</button></div></div></dialog>
 <dialog id="dBk" aria-labelledby="bT"><div class="sh"><h2 id="bT">Backup</h2>
 <p class="note">Eine Datei mit allen Übungen, Gewichten, Splits, dem Trainingslog, deinem Körpergewicht und deinem Protein-Ziel. Oben steht alles zum Lesen, unten ein Code-Block, den nur die App braucht.</p>
@@ -524,8 +524,8 @@ function fill(el,x){
   y.hidden=!hit;y.classList.toggle('new',hit&&!was&&el.dataset.seen==='1');el.dataset.seen='1';const lh=(x.h||[])[(x.h||[]).length-1];y.querySelector('button').hidden=isO(x,'s')||(!x.w&&!B)||(L&&n.length>0&&!(lh&&lh.w===x.w&&lh.r>=x.t));y.querySelector('button').textContent=`Auf ${up} ${ke(x)}${ex} steigern`;
   const hi=el.querySelector('.hint');hi.hidden=hit&&(x.w>0||B);
   hi.textContent=!n.length?(!x.w?(B?'Nächstes Mal wieder ohne Extragewicht':'Ohne Gewicht gespeichert'):x.w>top1(a).w?`Nächstes Mal ${fmt(x.w)} ${ke(x)}${ex}, Start bei ${cnt(x,x.r)}`:`Nächstes Mal wieder ${fmt(x.w)} ${ke(x)}${ex}`):!x.w&&!B?'Noch kein Gewicht. Tipp auf den Strich und trag es ein.':isO(x,'t')?'':isO(x,'s')?`Noch ${cnt(x,left)}, dann kannst du steigern`:`Noch ${cnt(x,left)}, dann kannst du auf ${up} ${ke(x)}${ex}`;
-  const lo=el.querySelector('.low');if(lo){const a0=a[0],dn=Math.round((x.w-x.s)*100)/100;lo.hidden=!(!S.noEgo&&a0&&!isO(x,'l')&&a0.r<x.l&&x.w===a0.w&&x.w>0&&(dn>0||B&&dn===0)&&!(S.tr.low||{})[el.dataset.x]&&neuW(x));
-    if(!lo.hidden){lo.querySelector('b').textContent=`Nur ${cnt(x,a0.r)} mit den neuen ${fmt(x.w)} ${ke(x)}${ex}, dein Minimum ist ${x.l}.`;lo.querySelector('[data-k=down]').textContent=isO(x,'s')?'Ein Gewicht runter':!dn?'Ohne Extragewicht':`Runter auf ${fmt(dn)} ${ke(x)}${ex}`}}
+  const lo=el.querySelector('.low');if(lo){const a0=a[a.length-1],dn=Math.round((x.w-x.s)*100)/100;lo.hidden=!(!S.noEgo&&a0&&!isO(x,'l')&&a0.r<x.l&&x.w===a0.w&&x.w>0&&(dn>0||B&&dn===0)&&!(S.tr.low||{})[el.dataset.x]);
+    if(!lo.hidden){lo.querySelector('b').textContent=`Nur ${cnt(x,a0.r)}, dein Minimum ist ${x.l}.`;lo.querySelector('[data-k=down]').textContent=isO(x,'s')?'Ein Gewicht runter':!dn?'Ohne Extragewicht':`Runter auf ${fmt(dn)} ${ke(x)}${ex}`}}
   const wb=el.querySelector('.wm'),wx=el.querySelector('.wx');if(wb)wb.outerHTML=warmBox(x,+wb.dataset.i,+wb.dataset.n);if(wx)wx.textContent=warmTxt(x);
   const p=L?[...(x.h||[])].reverse().find(v=>v.d<S.tr.d):null;
   el.querySelector('.chg').textContent=L?(p?`Letztes Mal (${dTxt(p.d)}): ${setTxt(p,x)}`:''):x.c?'Zuletzt geändert: '+ago(x.c):'';
@@ -656,7 +656,7 @@ function press(id,k,el){
   if(k==='w+'){if((x.w>0||isB(x))&&!isO(x,'l')&&x.r>x.l){upR[id]={w:x.w,r:x.r};x.r=x.l}x.w=r2(x.w+x.s)}
   if(k==='w-'){x.w=Math.max(0,r2(x.w-x.s));const u=upR[id];if(u&&x.w<=u.w){if(x.r===x.l)x.r=u.r;delete upR[id]}}
   if(k[0]==='r')delete upR[id];
-  if(L&&k[0]==='w'){const a0=got1(id)[0];if(a0&&a0.r<x.l&&(k==='w-'||S.tr.low&&S.tr.low[id]===2)){S.tr.low={...S.tr.low};if(x.w<a0.w)S.tr.low[id]=2;else delete S.tr.low[id];touch('plan')}}
+  if(L&&k[0]==='w'){const a0=got1(id).at(-1);if(a0&&a0.r<x.l&&(k==='w-'||S.tr.low&&S.tr.low[id]===2)){S.tr.low={...S.tr.low};if(x.w<a0.w)S.tr.low[id]=2;else delete S.tr.low[id];touch('plan')}}
   const q=isS(x)?5:1;
   if(k==='r-')x.r=Math.max(0,x.r-q);
   if(k==='r+')x.r=Math.min(lim(x),x.r+q);
@@ -671,9 +671,7 @@ function raise(id){const x=S.ex[id],old=clone(x);x.w=Math.round((x.w+x.s)*100)/1
 function redo(id,fresh){const f=()=>cards().find(e=>e.dataset.x===id),el=f(),en=shown().find(e=>e.id===id);if(el&&en){el.outerHTML=card(en,fresh);fill(f(),S.ex[id])}else render();for(const c of cards())c.classList.toggle('next',!!S.tr&&S.tr.go===c.dataset.x);panel()}
 function write(id){const t=S.tr,x=S.ex[id],h=x.h||(x.h=[]),z=[...(t.base[id]||[]),...got1(id).map(v=>({w:v.w,r:v.r}))];if(h.length&&h[h.length-1].d===t.d)h.pop();if(z.length)h.push({d:t.d,...top1(z),z});if(h.length>300)h.shift()}
 // low: 1 = bleibt drauf, 2 = geht runter. Dann gilt das leichtere Gewicht auch fürs nächste Mal
-// Ego-Warner: meldet sich nur, wenn du mit diesem Gewicht in einem früheren Training noch nie dein Minimum geschafft hast.
-// Hast du es schon mal geschafft, ist es eher ein schlechter Tag, dann bleibt er still
-const neuW=x=>!(x.h||[]).some(v=>v.d!==S.tr.d&&v.w>=x.w&&v.r>=x.l);
+// Ego-Warner: Liegt der zuletzt fertige Satz unter dem Minimum der Rep-Range, fragt er nach. Sonst bleibt er still
 function egoAn(on){S.noEgo=on?0:1;touch('plan');keep();render();$('sEgo').setAttribute('aria-checked',String(!S.noEgo))}
 function low(id,v){const t=S.tr,x=S.ex[id];if(!t)return;const o={w:x.w,r:x.r},set=n=>{t.low={...t.low};if(n)t.low[id]=n;else delete t.low[id];touch('plan')};set(v);
   if(v===2){x.w=Math.max(0,Math.round((x.w-x.s)*100)/100);x.r=x.l;delete upR[id];touch(id)}redo(id);
