@@ -83,6 +83,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 #today .wkd{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:600}.dots{flex:none;display:flex;gap:5px}.dots i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft)}.dots i.on{background:var(--ok);color:#fff;box-shadow:none}.dots svg{width:13px;height:13px}
 #today button{margin-top:10px;width:100%;background:var(--bg);border-radius:10px;font-weight:600}
 .nr{display:flex;align-items:center;gap:2px}.nr .name{flex:1}.nr h2{hyphens:auto;-webkit-hyphens:auto}@supports not (-webkit-touch-callout:none){.nr h2{font-size:23px}}
+.more{flex:none;display:grid;place-items:center;width:44px;height:48px;margin-right:-4px;color:var(--soft)}.more svg{width:22px;height:22px}.art{margin:0 0 2px;font-size:15px;font-weight:600;color:var(--fill)}#arL{display:grid;gap:8px;margin:12px 0}#arL .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:8px 14px;border-radius:12px;background:var(--key);font-size:17px;font-weight:600;text-align:start}#arL .opt small{color:var(--soft);font-weight:500;font-size:15px}#arL .opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--fill)}
 .grip{flex:none;display:grid;place-items:center;width:44px;height:48px;margin-right:-11px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.grip svg{width:24px;height:24px;pointer-events:none}
 #sort{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#sort>p{position:absolute;inset:0 0 auto;z-index:3;margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;text-align:center;font-weight:600;color:var(--soft);background:var(--bg);border-bottom:1px solid var(--line)}
 #srt{position:absolute;top:0;left:max(16px,50% - 324px);right:max(16px,50% - 324px)}
@@ -158,7 +159,7 @@ textarea{display:block;width:100%;height:110px;margin-top:6px;padding:10px 12px;
 <p id="chg"></p>
 <p id="state" role="status">Lädt …</p>
 <div class="lk" id="lk" hidden><button id="lg" type="button">Trainingslog</button><button id="bk" type="button">Backup</button><button id="setB" type="button">Einstellungen</button></div>
-<p id="ver">Version 8.5</p>
+<p id="ver">Version 8.5.1</p>
 <button id="wipe" type="button" hidden>Alle Daten löschen</button>
 </div>
 </main>
@@ -244,6 +245,7 @@ summary .ct{margin-inline-start:auto;font:500 14px/1 system-ui,sans-serif;color:
 <dialog id="dMenu" aria-labelledby="nT"><div class="sh"><h2 id="nT">Übung hinzufügen</h2><div id="nL"></div>
 <button class="main" id="nOwn" type="button">Eigene Übung anlegen</button><div class="row"><button type="button" id="nNo">Schließen</button></div></div></dialog>
 
+<dialog id="dArt" aria-labelledby="arT"><div class="sh"><h2 id="arT">Ausführungsart</h2><p class="note" id="arN"></p><div id="arL"></div><p class="note">Jede Art hat ihr eigenes Gewicht. Beim nächsten Training kommt wieder die, die du zuletzt genommen hast.</p><div class="row"><button type="button" id="arNo">Abbrechen</button></div></div></dialog>
 <dialog id="dAlt" aria-labelledby="alT"><div class="sh"><h2 id="alT">Ersatzübung</h2><p class="note" id="alN"></p><div id="alL"></div><div class="row"><button type="button" id="alNo">Schließen</button></div></div></dialog>
 
 <dialog id="dSup" aria-labelledby="suT"><div class="sh"><h2 id="suT">Supersätze</h2><p class="note">Übungen direkt nacheinander, die Pause kommt erst danach.</p><div id="suG"></div>
@@ -493,6 +495,7 @@ const shown=()=>live()?running():of(S.tab).map(([id,x])=>({id,x,z:x.z,o:id}));
 const warm=e=>{const n=((S.ex[e.o].wu||{})[S.tab])||0;return e.part||(e.alt&&got1(e.o).length)?0:n},warmLeft=e=>got1(e.id).length?0:Math.max(0,warm(e)-((S.tr.wu||{})[e.id]||0));
 const top1=a=>{const w=Math.max(...a.map(v=>v.w));return {w,r:Math.max(...a.filter(v=>v.w===w).map(v=>v.r))}};
 const OK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5l4.3 4.3L16.5 5.5"/></svg>';
+const MORE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>';
 const GRIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 // Kurze Notizen: o = steht noch an der Übung, sonst nur im Log. a = Zeitpunkt, trennt altes und laufendes Training
 const opn=x=>(x.ns||[]).filter(n=>n.o),noteOld=(x,L)=>opn(x).filter(n=>!L||n.a<S.tr.start),noteNew=(x,L)=>L?opn(x).filter(n=>n.a>=S.tr.start):[];
@@ -512,7 +515,7 @@ function card(e,fresh){
 <div class="step"><div class="val"><b class="num"></b><small class="goal"></small></div><button type="button" data-k="r-" aria-label="${isS(x)?'5 Sekunden':'Eine Rep'} weniger">−</button><button type="button" data-k="r+" aria-label="${isS(x)?'5 Sekunden':'Eine Rep'} mehr">+</button></div></div>
 <div class="bar" aria-hidden="true"></div>`;
   const cls=mi<0?'':` ss${mi===0&&!e.alt||mi===0&&!got1(e.o).length?' ss1':''}${mi===m.length-1&&!e.part?' ss9':''}`;
-  return `<section class="ex${cls}${L&&S.tr.go===id?' next':''}" data-x="${esc(id)}" data-s="${esc(e.o)}">${mi===0&&!(e.alt&&got1(e.o).length)?'<p class="sl">Supersatz, Pause erst danach</p>':''}${e.alt?`<p class="sl">Ersatz für ${esc(S.ex[e.o].n)}</p>`:''}<div class="nr"><button type="button" class="name" data-k="edit"><h2>${esc(x.n)}</h2><span>Bearbeiten</span></button>${of(S.tab).length>1?`<button type="button" class="grip" aria-label="${esc(x.n)} verschieben">${GRIP}</button>`:''}</div>${mus(x)?`<p class="mus">${esc(mTxt(mus(x)))}</p>`:''}${x.i?e.part?`<p class="memo">${esc(x.i)}</p>`:`<button type="button" class="memo fx" data-k="fix" aria-label="Feste Notiz ändern: ${esc(x.i)}">${esc(x.i)}${PEN}</button>`:''}${!L&&al.length?`<button type="button" class="memo fx alx" data-k="ealt">Ersatz: ${esc(al.map(i=>S.ex[i].n).join(' / '))}</button>`:''}${e.part?'':noteOld(x,L).map(n=>L?`<div class="nt"><b>Vom letzten Mal (${dTxt(n.d)})</b>${esc(n.t)}</div>`:`<button type="button" class="nt" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}${x.q&&x.q.length&&!e.part?`<div class="op"><span>Noch offen: ${openTxt(x)}</span><button type="button" data-k="edit">Eintragen</button></div>`:''}${cells}${wl?warmBox(x,wd,wn):''}${done?'':step}${e.part?'':'<div class="low" role="status" hidden><b></b><div><button type="button" data-k="stay">Bleiben</button><button type="button" data-k="down"></button></div><button type="button" class="lowx" data-k="egoOff">Nicht mehr anzeigen</button></div>'}<div class="yay" role="status" hidden><b>Let’s go!</b>Du kannst ohne schlechtes Gewissen Gewicht steigern!<button type="button" data-k="up"></button></div><p class="hint"></p><p class="chg"></p>${L?'':ntLinks(x,!opn(x).length)}${wl?`<button type="button" class="main go" data-k="wok">Aufwärmsatz ${wd+1}/${wn} fertig</button>`:L&&!done?`<button type="button" class="main go" data-k="set">Satz ${k+1}/${z} fertig</button>`:''}${L?`<div class="lnk">${k?'<button type="button" class="back" data-k="unset">Letzten Satz zurücknehmen</button>':''}${wl?'<button type="button" class="back" data-k="wno">Aufwärmen überspringen</button>':''}${e.alt&&!k?'<button type="button" class="back" data-k="orig">Zurück zur eigentlichen Übung</button>':!done&&!e.alt&&!al.length?'<button type="button" class="back" data-k="alt">Besetzt? Ersatz nehmen</button>':''}</div>${!done&&al.length?`<div class="alq"><p>Besetzt oder kaputt? Stattdessen:</p><div class="alb">${al.slice(0,3).map(i=>`<button type="button" data-k="sub" data-a="${esc(i)}">${esc(S.ex[i].n)}${S.ex[i].w?`<small>${esc(fmt(S.ex[i].w))} ${ke(S.ex[i])}</small>`:''}</button>`).join('')}<button type="button" class="back" data-k="alt">Andere …</button></div></div>`:''}${e.part?'':ntLinks(x,!noteNew(x,L).length)}${e.part?'':noteNew(x,L).map(n=>`<button type="button" class="nt q" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}`:''}</section>`;
+  return `<section class="ex${cls}${L&&S.tr.go===id?' next':''}" data-x="${esc(id)}" data-s="${esc(e.o)}">${mi===0&&!(e.alt&&got1(e.o).length)?'<p class="sl">Supersatz, Pause erst danach</p>':''}${e.alt&&!isVar(e)?`<p class="sl">Ersatz für ${esc(S.ex[e.o].n)}</p>`:''}<div class="nr"><button type="button" class="name" data-k="edit"><h2>${esc(x.vo&&S.ex[x.vo]?S.ex[x.vo].n:x.n)}</h2><span>Bearbeiten</span></button>${L&&!e.part&&(!e.alt||isVar(e))?`<button type="button" class="more" data-k="art" aria-label="Ausführungsart für ${esc(S.ex[e.o].n)}">${MORE}</button>`:''}${of(S.tab).length>1?`<button type="button" class="grip" aria-label="${esc(x.n)} verschieben">${GRIP}</button>`:''}</div>${isVar(e)?`<p class="art">${esc(artN(x.art))}</p>`:''}${mus(x)?`<p class="mus">${esc(mTxt(mus(x)))}</p>`:''}${x.i?e.part?`<p class="memo">${esc(x.i)}</p>`:`<button type="button" class="memo fx" data-k="fix" aria-label="Feste Notiz ändern: ${esc(x.i)}">${esc(x.i)}${PEN}</button>`:''}${!L&&al.length?`<button type="button" class="memo fx alx" data-k="ealt">Ersatz: ${esc(al.map(i=>S.ex[i].n).join(' / '))}</button>`:''}${e.part?'':noteOld(x,L).map(n=>L?`<div class="nt"><b>Vom letzten Mal (${dTxt(n.d)})</b>${esc(n.t)}</div>`:`<button type="button" class="nt" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}${x.q&&x.q.length&&!e.part?`<div class="op"><span>Noch offen: ${openTxt(x)}</span><button type="button" data-k="edit">Eintragen</button></div>`:''}${cells}${wl?warmBox(x,wd,wn):''}${done?'':step}${e.part?'':'<div class="low" role="status" hidden><b></b><div><button type="button" data-k="stay">Bleiben</button><button type="button" data-k="down"></button></div><button type="button" class="lowx" data-k="egoOff">Nicht mehr anzeigen</button></div>'}<div class="yay" role="status" hidden><b>Let’s go!</b>Du kannst ohne schlechtes Gewissen Gewicht steigern!<button type="button" data-k="up"></button></div><p class="hint"></p><p class="chg"></p>${L?'':ntLinks(x,!opn(x).length)}${wl?`<button type="button" class="main go" data-k="wok">Aufwärmsatz ${wd+1}/${wn} fertig</button>`:L&&!done?`<button type="button" class="main go" data-k="set">Satz ${k+1}/${z} fertig</button>`:''}${L?`<div class="lnk">${k?'<button type="button" class="back" data-k="unset">Letzten Satz zurücknehmen</button>':''}${wl?'<button type="button" class="back" data-k="wno">Aufwärmen überspringen</button>':''}${e.alt&&!k&&!isVar(e)?'<button type="button" class="back" data-k="orig">Zurück zur eigentlichen Übung</button>':!done&&!e.alt&&!al.length?'<button type="button" class="back" data-k="alt">Besetzt? Ersatz nehmen</button>':''}</div>${!done&&al.length?`<div class="alq"><p>Besetzt oder kaputt? Stattdessen:</p><div class="alb">${al.slice(0,3).map(i=>`<button type="button" data-k="sub" data-a="${esc(i)}">${esc(S.ex[i].n)}${S.ex[i].w?`<small>${esc(fmt(S.ex[i].w))} ${ke(S.ex[i])}</small>`:''}</button>`).join('')}<button type="button" class="back" data-k="alt">Andere …</button></div></div>`:''}${e.part?'':ntLinks(x,!noteNew(x,L).length)}${e.part?'':noteNew(x,L).map(n=>`<button type="button" class="nt q" data-k="note"><b>Nur fürs nächste Mal</b>${esc(n.t)}</button>`).join('')}`:''}</section>`;
 }
 function fill(el,x){
   const n=el.querySelectorAll('.num'),B=isB(x),ex=B?' extra':'',sg=isS(x)?12:Math.min(x.t,40),L=live(),a=L?got1(el.dataset.x):[],up=fmt(x.w+x.s),left=x.t-x.r;
@@ -710,7 +713,7 @@ function ask(t){$('aT').textContent='Training gespeichert';$('aM').textContent=t
 function stale(){if(S.tr&&Date.now()-(S.tr.last||S.tr.start)>144e5)finish(true)}
 $('start').addEventListener('click',()=>{
   if(S.tr){const p=S.splits.find(q=>q.days.some(d=>d.id===S.tr.day));if(p){if(p.id!==S.act){S.act=p.id;touch('plan')}S.tab=S.tr.day;keep();render()}else finish();return}
-  S.tr={day:S.tab,n:days().find(d=>d.id===S.tab).n,d:today(),start:Date.now(),last:null,rs:null,go:'',sets:{},base:{},sub:{},wu:{}};dnOpen=false;touch('plan');hideT();render()});
+  S.tr={day:S.tab,n:days().find(d=>d.id===S.tab).n,d:today(),start:Date.now(),last:null,rs:null,go:'',sets:{},base:{},sub:Object.fromEntries(of(S.tab).filter(([,x])=>x.va&&x.v&&S.ex[x.v[x.va]]).map(([id,x])=>[id,x.v[x.va]])),wu:{}};dnOpen=false;touch('plan');hideT();render()});
 $('pz').innerHTML=[[0,'aus'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00'],[240,'4:00'],[300,'5:00']].map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('pz').addEventListener('change',()=>{S.pz=+$('pz').value;touch('plan');plan1();beat()});
 $('end').addEventListener('click',()=>{const n=tally();$('eM').textContent=n.c?`${n.c} von ${n.p} Sätzen in ${mins()} min.`:'Noch kein Satz abgehakt. Es wird nichts gespeichert.';$('dEnd').showModal();document.activeElement.blur()});
@@ -721,7 +724,7 @@ $('lg').addEventListener('click',()=>{
   $('ll').innerHTML=ds.length?ds.map(d=>`<section class="day"><h3>${esc(dTxt(d))}</h3>${S.logs.filter(l=>l.d===d).map(l=>`<small>${esc(l.n)}: ${+l.c} von ${+l.p} Sätzen, ${+l.m} min</small>`).join('')}${by[d].map(([n,v,x])=>`<div><span>${esc(n)}${!v||v.z?'':'<small>geändert, ohne Trainingsmodus</small>'}</span><b>${v?esc(setTxt(v,x)):''}</b></div>${(x.ns||[]).filter(q=>q.d===d).map(q=>`<p class="nl">Notiz: ${esc(q.t)}</p>`).join('')}`).join('')}</section>`).join(''):'<p class="note">Noch leer. Hier steht ab jetzt jeder Tag, an dem du trainierst oder was änderst.</p>';
   $('dLog').showModal();$('dLog').scrollTop=0;document.activeElement.blur()});
 $('lNo').addEventListener('click',()=>$('dLog').close());
-$('exW').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='fix'?openNt(id,1):k==='egoOff'?(egoAn(false),toast('Ego-Warner ist aus. Wieder anmachen kannst du ihn ganz unten unter „Einstellungen“.',()=>egoAn(true))):k==='stay'?low(id,1):k==='down'?low(id,2):k==='alt'?openAlt(el.dataset.s):k==='sub'?useAlt(el.dataset.s,b.dataset.a):k==='ealt'?(openEx(id),$('alAdd').scrollIntoView({block:'center'})):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
+$('exW').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.ex'),id=el.dataset.x,k=b.dataset.k;k==='edit'?openEx(id):k==='ew'?(openEx(id),$('fW').focus(),$('fW').select()):k==='set'?tick(id):k==='wok'?warmUp(id):k==='wno'?warmUp(id,1):k==='note'?openNt(id):k==='fix'?openNt(id,1):k==='art'?openArt(el.dataset.s):k==='egoOff'?(egoAn(false),toast('Ego-Warner ist aus. Wieder anmachen kannst du ihn ganz unten unter „Einstellungen“.',()=>egoAn(true))):k==='stay'?low(id,1):k==='down'?low(id,2):k==='alt'?openAlt(el.dataset.s):k==='sub'?useAlt(el.dataset.s,b.dataset.a):k==='ealt'?(openEx(id),$('alAdd').scrollIntoView({block:'center'})):k==='orig'?noAlt(el.dataset.s):k==='up'?raise(id):k==='unset'?untick(id):press(id,k,el)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.tab=b.dataset.d;keep();render()}});
 $('undo').addEventListener('click',()=>{const f=undoFn;hideT();if(f)f()});
 
@@ -745,7 +748,7 @@ function openMenu(){
   // Passt nur ein Teil einer Gruppe oder steht sie allein da, kommen die Muskeln direkt in die erste Ebene
   const list=(ok,top)=>{const c=[...SEC].sort((a,b)=>pos(a)-pos(b)).map(([t,subs])=>[t,subs.filter(q=>ok(q[0])),subs.length]).filter(q=>q[1].length);
     return c.map(([t,u,n])=>u.length===1&&!u[0][1]?fold('cat',t,u[0][2].length,exs(u[0][2])):u.length<n||top&&c.length===1?u.map(([,h,l])=>fold('cat',h,l.length,exs(l))).join(''):fold('cat',t,new Set(u.flatMap(q=>q[2])).size,u.map(([,h,l])=>fold('grp',h,l.length,exs(l))).join(''))).join('')};
-  const rest=Object.entries(S.ex).filter(([,v])=>!v.del&&!(S.tab in v.on)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'de'));
+  const rest=Object.entries(S.ex).filter(([,v])=>!v.del&&!v.vo&&!(S.tab in v.on)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'de'));
   const old=rest.length?fold('cat','Deine bisherigen',rest.length,`<div class="exs">${rest.map(([k,v])=>{const m=mus(v);return `<div class="ec"><button type="button" class="it" data-o="${esc(k)}"><b>${esc(v.n)}${+v.w?` · ${esc(fmt(+v.w))} ${ke(v)}`:''}</b><small>${m?mHtml(m.h.join(' '),m.n.join(' ')):''}</small><span class="pl" aria-hidden="true">+</span></button></div>`}).join('')}</div>`):'';
   const more=all?'':list(q=>!f.has(q));
   $('nL').innerHTML=`<h3 class="sub">${all?'Muskelgruppen':'Passt zu '+esc(day.n)}</h3>${list(q=>all||f.has(q),true)}${old}${more?`<h3 class="sub">Andere Muskelgruppen</h3>${more}`:''}`;
@@ -805,7 +808,8 @@ function saveEx(){
   if(cur&&!was){$('dEx').close();render();return}
   const on={...(was?was.on:{})},ds=[...$('fD').children];
   for(const b of ds){const d=b.dataset.d;if(b.getAttribute('aria-pressed')!=='true')delete on[d];else if(!(d in on))on[d]=end(d)}
-  const x=S.ex[id]={n,i:$('fI').value.trim(),w,r,t,l,z,s:st,a,on,h:was?was.h||[]:[],c:was?was.c:today(),...(u==='s'?{u}:{}),...(lb?{lb:1}:{}),...(fk?{k:fk}:{}),...(fm&&fm.h.length+fm.n.length?{mu:fm}:{}),...(was&&was.wu?{wu:{...was.wu}}:{}),...(was&&was.ss?{ss:was.ss}:{}),...(was&&was.ns?{ns:was.ns}:{}),...(q.length?{q}:{})};
+  const x=S.ex[id]={n,i:$('fI').value.trim(),w,r,t,l,z,s:st,a,on,h:was?was.h||[]:[],c:was?was.c:today(),...(u==='s'?{u}:{}),...(lb?{lb:1}:{}),...(fk?{k:fk}:{}),...(fm&&fm.h.length+fm.n.length?{mu:fm}:{}),...(was&&was.wu?{wu:{...was.wu}}:{}),...(was&&was.ss?{ss:was.ss}:{}),...(was&&was.ns?{ns:was.ns}:{}),...(q.length?{q}:{}),...(was&&was.v?{v:was.v}:{}),...(was&&was.va?{va:was.va}:{}),...(was&&was.vo?{vo:was.vo,art:was.art}:{})};
+  if(x.v&&was&&was.n!==n)for(const [a,i] of Object.entries(x.v))if(S.ex[i]){S.ex[i].n=`${n} · ${artN(a)}`;touch(i)}
   if(!$('fAw').hidden){x.wu={...x.wu};if(aw&&S.tab in on)x.wu[S.tab]=aw;else delete x.wu[S.tab];if(!Object.keys(x.wu).length)delete x.wu;if(aw&&!aa)x.ww=['fA1','fA2'].slice(0,aw).map(i=>num($(i).value))}else if(was&&was.ww)x.ww=was.ww;
   const al=[...new Set(fa.map(own))].filter(i=>i&&i!==id);if(al.length)x.alt=al;
   if(was&&!!was.lb!==lb)conv(id,x,lb);
@@ -891,7 +895,7 @@ let alO=null;
 function openAlt(o){
   alO=o||null;const x=o?S.ex[o]:{n:$('fN').value.trim(),k:fk,...(fm?{mu:fm}:{})},m=mus(x),g=new Set((m?m.h:[]).map(grp));
   const no=new Set(o?running().flatMap(e=>[e.id,e.o]):[cur,...fa.filter(t=>t[0]==='i').map(t=>t.slice(2))]),hit=q=>{const a=mus(q);return !!a&&a.h.some(c=>g.has(grp(c)))};
-  const st=o?(x.alt||[]).filter(i=>S.ex[i]&&!no.has(i)):[],mine=Object.entries(S.ex).filter(([i,q])=>!q.del&&!no.has(i)&&!st.includes(i)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'de'));
+  const st=o?(x.alt||[]).filter(i=>S.ex[i]&&!no.has(i)):[],mine=Object.entries(S.ex).filter(([i,q])=>!q.del&&!q.vo&&!no.has(i)&&!st.includes(i)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'de'));
   const cat=Object.entries(EX).flatMap(([k,e])=>e.v?Object.keys(e.v).map(w=>k+':'+w):[k]).map(k=>[k,info(k)]).filter(([k,f])=>!byName(f.n)&&f.n.toLowerCase()!==x.n.toLowerCase()&&!fa.includes('k:'+k)||o&&!byName(f.n)&&f.n.toLowerCase()!==x.n.toLowerCase());
   const bt=(t,n,q,w)=>{const a=mus(q);return `<div class="ec"><button type="button" class="it" data-t="${esc(t)}"><b>${esc(n)}${w?` · ${esc(fmt(+w))} ${ke(q)}`:''}</b><small>${a?mHtml(a.h.join(' '),a.n.join(' ')):''}</small><span class="pl" aria-hidden="true">+</span></button></div>`};
   const A=l=>l.map(([i,q])=>bt('i:'+i,q.n,q,q.w)),B=l=>l.map(([k,f])=>bt('k:'+k,f.n,{n:f.n,k}));
@@ -902,6 +906,19 @@ function openAlt(o){
 $('alL').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;$('dAlt').close();
   if(!alO){fa.push(t);showAl();return}useAlt(alO,own(t))});
 function useAlt(o,id){const q=S.tr;if(!q||!S.ex[id])return;q.sub=q.sub||{};q.sub[o]=id;q.go='';touch('plan');render();const el=cards().find(c=>c.dataset.x===id);if(el)el.scrollIntoView({block:'center'})}
+// Ausführungsart: Jede Art ist intern eine eigene, versteckte Übung mit eigenem Gewicht und Verlauf (vo = Vorlage, art = Art).
+// Die Vorlage merkt sich ihre Arten (v) und die zuletzt benutzte (va). Die kommt beim nächsten Training automatisch
+const ARTEN=[['m','Maschine'],['ms','Maschine mit Scheiben'],['lh','Langhantel'],['kh','Kurzhantel'],['k','Kabel']],artN=a=>(ARTEN.find(q=>q[0]===a)||[,''])[1];
+const artOf=o=>{const a=subOf(o),q=a&&S.ex[a];return q&&q.vo===o?q.art:''},isVar=e=>!!(e.alt&&S.ex[e.id]&&S.ex[e.id].vo===e.o);
+function useArt(o,art){const t=S.tr,b=S.ex[o];if(!t||!b)return;t.sub={...t.sub};
+  if(!art){delete t.sub[o];delete b.va}
+  else{let id=(b.v||{})[art];if(!id||!S.ex[id]){id=uidOf('x');S.ex[id]={n:`${b.n} · ${artN(art)}`,vo:o,art,i:'',w:0,r:b.l,t:b.t,l:b.l,z:b.z,s:b.s,a:true,on:{},h:[],c:'',...(b.k?{k:b.k}:{}),...(b.mu?{mu:clone(b.mu)}:{}),...(b.u?{u:b.u}:{}),...(b.lb?{lb:1}:{})};b.v={...b.v,[art]:id};touch(id)}
+    t.sub[o]=id;b.va=art}
+  t.go='';touch(o);touch('plan');render();const want=t.sub[o]||o,el=cards().find(c=>c.dataset.x===want)||cards().find(c=>c.dataset.s===o);if(el)el.scrollIntoView({block:'center'})}
+let artO='';
+function openArt(o){const b=S.ex[o];if(!b)return;artO=o;const cur=artOf(o);$('arN').textContent=b.n;
+  $('arL').innerHTML=[['','Normal, wie im Plan',b],...ARTEN.map(([k,n])=>[k,n,S.ex[(b.v||{})[k]]])].map(([k,n,q])=>`<button type="button" class="opt" data-a="${k}" aria-pressed="${k===cur}"><span>${esc(n)}</span>${q&&q.w?`<small>${esc(fmt(q.w))} ${ke(q)}</small>`:''}</button>`).join('');
+  $('dArt').showModal();document.activeElement.blur()}
 function noAlt(o){const t=S.tr;if(t&&t.sub){delete t.sub[o];touch('plan');render()}}
 $('alAdd').addEventListener('click',()=>openAlt());$('alNo').addEventListener('click',()=>$('dAlt').close());
 
@@ -1114,7 +1131,7 @@ function draw(box,p,u){
   const mv=e=>{const b=sv.getBoundingClientRect(),q=(e.clientX-b.left)/b.width*W;let k=0;pts.forEach((c,i)=>{if(Math.abs(c[0]-q)<Math.abs(pts[k][0]-q))k=i});at(k)};sv.onpointerdown=mv;sv.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')mv(e)}}
 const chart=l=>`<p class="ro"></p><svg class="ch" role="img" aria-label="${esc(l)}"></svg>`;
 function stats(){
-  if(!ready)return;const bw=S.bw,td=bw.find(v=>v.d===today()),xs=Object.entries(S.ex).filter(([,x])=>!x.del).map(([id,x])=>({id,x,...ser(x)})),on=xs.filter(q=>q.p.length).sort((a,b)=>b.p[b.p.length-1].d.localeCompare(a.p[a.p.length-1].d)||b.p.length-a.p.length||a.x.n.localeCompare(b.x.n,'de')),off=xs.filter(q=>!q.p.length&&Object.keys(q.x.on).length);
+  if(!ready)return;const bw=S.bw,td=bw.find(v=>v.d===today()),xs=Object.entries(S.ex).filter(([,x])=>!x.del&&!(x.vo&&!(x.h||[]).length)).map(([id,x])=>({id,x,...ser(x)})),on=xs.filter(q=>q.p.length).sort((a,b)=>b.p[b.p.length-1].d.localeCompare(a.p[a.p.length-1].d)||b.p.length-a.p.length||a.x.n.localeCompare(b.x.n,'de')),off=xs.filter(q=>!q.p.length&&Object.keys(q.x.on).length);
   if(stO&&!on.some(q=>q.id===stO))stO='';
   $('vS').innerHTML=`<h2>Körpergewicht</h2><div class="card"><div class="bwf"><div><label for="bwI">Heute, ${dTxt(today())}</label><input id="bwI" inputmode="decimal" autocomplete="off" placeholder="z. B. 80,5" value="${td?String(td.w).replace('.',','):''}"></div><button class="main" id="bwS" type="button">${td?'Ändern':'Eintragen'}</button></div><p class="err" id="bwE" role="alert" hidden></p>${bw.length?`<div id="bwC">${chart('Verlauf Körpergewicht')}</div>${bw.length>1?`<p class="note">${signed(bw[bw.length-1].w-bw[0].w)} kg seit ${dTxt(bw[0].d).replace(/\.$/,'')}. Ein bis zwei Kilo Schwankung von Tag zu Tag sind normal.</p>`:'<p class="note">Ab dem zweiten Eintrag siehst du eine Kurve.</p>'}<details id="mD2"><summary>Alle Einträge</summary><div>${[...bw].reverse().map(v=>`<div class="ln"><span>${fmt(v.w)} kg<small>${dTxt(v.d)}</small></span><button type="button" data-b="${esc(v.d)}">Löschen</button></div>`).join('')}</div></details>`:''}</div>
 ${bw.length||pro().off?`<div class="card pc"><div class="ln"><span>${pro().off?'Protein-Anzeige<small>Gerade ausgeblendet</small>':`Protein-Ziel<small>${pro().goal} g am Tag, ${fmt(pro().g)} g pro kg</small>`}</span><button type="button" id="pcB">${pro().off?'Einblenden':'Ändern'}</button></div></div>`:''}
@@ -1197,7 +1214,12 @@ function parse(t){
     if(Array.isArray(x.ww)){const a=x.ww.slice(0,2).map(v=>n(v,-1,2200));if(a.length&&a.every(v=>v>=0))ex[k].ww=a}
     if(Array.isArray(x.q)){const a=[...new Set(x.q)].filter(v=>typeof v==='string'&&Object.hasOwn(OPEN,v));if(a.length)ex[k].q=a}
     if(Array.isArray(x.ns)){const a=x.ns.filter(v=>v&&isD(v.d)&&typeof v.t==='string'&&v.t).slice(-60).map(v=>({d:v.d,t:str(v.t,160),a:n(v.a,0,1e14),...(v.o?{o:1}:{})}));if(a.length)ex[k].ns=a}
-    if(Array.isArray(x.alt)){const a=x.alt.filter(i=>typeof i==='string'&&okId(i)&&i!==k&&Object.hasOwn(j.ex,i)).slice(0,20);if(a.length)ex[k].alt=a}norm(ex[k])}
+    if(Array.isArray(x.alt)){const a=x.alt.filter(i=>typeof i==='string'&&okId(i)&&i!==k&&Object.hasOwn(j.ex,i)).slice(0,20);if(a.length)ex[k].alt=a}
+    // Ausführungsarten (ab 8.5): Verknüpfung Vorlage <-> Art
+    const isA=a=>ARTEN.some(q=>q[0]===a);
+    if(typeof x.vo==='string'&&okId(x.vo)&&x.vo!==k&&Object.hasOwn(j.ex,x.vo)&&isA(x.art)){ex[k].vo=x.vo;ex[k].art=x.art}
+    if(x.v&&typeof x.v==='object'){const o=Object.fromEntries(Object.entries(x.v).filter(([a,i])=>isA(a)&&typeof i==='string'&&okId(i)&&i!==k&&Object.hasOwn(j.ex,i)));if(Object.keys(o).length){ex[k].v=o;if(isA(x.va)&&o[x.va])ex[k].va=x.va}}
+    norm(ex[k])}
   const logs=(Array.isArray(j.logs)?j.logs:[]).filter(l=>l&&isD(l.d)).slice(-150).map(l=>({d:l.d,n:str(l.n,30),m:n(l.m,0,1e4),c:i(l.c,0),p:i(l.p,0)}));
   const q=j.pr&&typeof j.pr==='object'?j.pr:null,pr=q?{g:q.g>=.5&&q.g<=4?q.g:1.8,d:isD(q.d)?q.d:'',e:(Array.isArray(q.e)?q.e:[]).filter(v=>v>0&&v<=500).slice(0,60),ok:!!q.ok,off:!!q.off}:null;
   return {splits,act:splits.some(p=>p.id===j.act)?j.act:splits[0].id,logs,pr,bw:(Array.isArray(j.bw)?j.bw:[]).filter(v=>v&&isD(v.d)&&v.w>=20&&v.w<=400).slice(-2000).map(v=>({d:v.d,w:v.w})),pz:n(j.pz,120,3600),noEgo:j.noEgo?1:0,tr:null,ex};
@@ -1250,6 +1272,8 @@ $('w2Y').addEventListener('click',async()=>{
   try{sessionStorage.setItem('gymlog-weg','1')}catch(e){}
   location.reload()});
 $('bPick').addEventListener('click',()=>$('bF').click());
+$('arL').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;$('dArt').close();if(b.dataset.a!==artOf(artO))useArt(artO,b.dataset.a)});
+$('arNo').addEventListener('click',()=>$('dArt').close());
 $('setB').addEventListener('click',()=>{$('sEgo').setAttribute('aria-checked',String(!S.noEgo));$('dSet').showModal();document.activeElement.blur()});
 $('sEgo').addEventListener('click',()=>egoAn(!!S.noEgo));
 $('sNo').addEventListener('click',()=>$('dSet').close());
